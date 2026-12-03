@@ -1,9 +1,61 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'data/database.dart';
+import 'language.dart';
 import 'router.dart';
+import 'services/auth_service.dart';
 
-void main() {
-  runApp(ProviderScope(child: DarkhwastApp(router: createRouter())));
+// Sends only the error type and the code location. Error messages can
+// contain what the user typed, so they are left out.
+void _report(Object error, StackTrace? stack) {
+  FirebaseCrashlytics.instance.recordError(
+    error.runtimeType.toString(),
+    stack,
+    fatal: true,
+  );
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+    kReleaseMode,
+  );
+  if (kReleaseMode) {
+    FlutterError.onError = (details) =>
+        _report(details.exception, details.stack);
+    PlatformDispatcher.instance.onError = (error, stack) {
+      _report(error, stack);
+      return true;
+    };
+  }
+
+  final database = await openAppDatabase();
+  final language = localeFromSetting(await database.setting('language'));
+  final auth = AuthService();
+  final hasProfile = await database.profile() != null;
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        authProvider.overrideWithValue(auth),
+        if (language != null) startLanguageProvider.overrideWithValue(language),
+      ],
+      child: DarkhwastApp(
+        router: createRouter(
+          initialLocation: firstPage(
+            languageChosen: language != null,
+            signedIn: auth.signedIn,
+            hasProfile: hasProfile,
+          ),
+        ),
+      ),
+    ),
+  );
 }
