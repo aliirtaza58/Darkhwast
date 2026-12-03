@@ -59,7 +59,7 @@ void main() {
     await tester.tap(find.text('Code bhejein'));
     await tester.pumpAndSettle();
     expect(auth.codesSent, 0);
-    expect(find.textContaining('11 hindsay ka number likhein'), findsOneWidget);
+    expect(find.textContaining('hindsay ka number likhein'), findsOneWidget);
   });
 
   testWidgets('a failed SMS shows why and can be tried again', (tester) async {

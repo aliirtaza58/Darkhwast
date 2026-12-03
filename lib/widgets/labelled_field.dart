@@ -43,6 +43,7 @@ class LabelledField extends StatelessWidget {
       autofillHints: autofillHints,
       decoration: InputDecoration(
         hintText: hint,
+        hintStyle: number ? const TextStyle(fontFamily: inter) : null,
         prefixIcon: prefix,
         enabledBorder: error == null
             ? null

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -87,7 +88,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final text = Theme.of(context).textTheme;
     final error = _error;
     final code = digitsOnly(_code.text);
-    final time = '0:${'$_secondsLeft'.padLeft(2, '0')}';
+    final seconds = '${_secondsLeft % 60}'.padLeft(2, '0');
+    final time = '${_secondsLeft ~/ 60}:$seconds';
     final link = TextButton.styleFrom(
       foregroundColor: AppColors.primary,
       minimumSize: const Size(44, 44),
@@ -205,6 +207,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   autofocus: true,
                   maxLength: 6,
                   keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp('[0-9۰-۹٠-٩]')),
+                  ],
                   autofillHints: const [AutofillHints.oneTimeCode],
                   enableInteractiveSelection: false,
                   onChanged: (_) => setState(() => _error = null),

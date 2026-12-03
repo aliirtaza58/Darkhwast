@@ -58,6 +58,8 @@ class WelcomeScreen extends ConsumerWidget {
                         Text(
                           hint,
                           style: text.bodySmall!.copyWith(
+                            fontFamily: inter,
+                            height: 1.4,
                             color: AppColors.muted,
                           ),
                         ),

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../ltr_numbers.dart';
 import '../services/auth_service.dart';
 import '../services/speaker.dart';
 import '../theme.dart';
@@ -88,7 +89,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           hint: '300 1234567',
           helper: l10n.mobileHelp,
           error: _wrongNumber
-              ? l10n.mobileWrong
+              ? ltrNumbers(l10n.mobileWrong)
               : error == null
               ? null
               : loginErrorText(l10n, error),
@@ -96,9 +97,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           autofillHints: const [AutofillHints.telephoneNumber],
           prefix: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              '+92',
-              style: text.titleMedium!.copyWith(fontFamily: inter, height: 1.5),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                '+92',
+                style: text.titleMedium!.copyWith(
+                  fontFamily: inter,
+                  height: 1.5,
+                ),
+              ),
             ),
           ),
         ),

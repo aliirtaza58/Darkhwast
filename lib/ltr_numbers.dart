@@ -2,7 +2,7 @@
 // Without the hidden direction marks, Urdu lines show the parts reversed.
 String ltrNumbers(String text) {
   return text.replaceAllMapped(
-    RegExp(r'\d[\d\- ]*\d'),
+    RegExp(r'\d[\d\-: ]*\d'),
     (match) => '\u2066${match[0]}\u2069',
   );
 }

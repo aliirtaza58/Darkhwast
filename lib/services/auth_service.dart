@@ -43,7 +43,7 @@ class AuthService {
           _resendToken = token;
           if (!done.isCompleted) done.complete();
         },
-        codeAutoRetrievalTimeout: (id) => _verificationId = id,
+        codeAutoRetrievalTimeout: (_) {},
       );
     } on FirebaseAuthException catch (e) {
       fail(_loginError(e));
