@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "appName": "Darkhwast",
+  "back": "Back",
+  "next": "Continue",
+  "listen": "Listen",
+  "navHome": "Home",
+  "navRecords": "Applications",
+  "navSettings": "Settings",
+  "youWrote": "You wrote:",
+  "correctWay": "Correct way:",
+  "emptyAnswer": "(empty)",
+  "fixIt": "Fix it"
+}
