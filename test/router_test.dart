@@ -1,13 +1,12 @@
-import 'package:darkhwast/app.dart';
-import 'package:darkhwast/router.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers.dart';
+
 const screens = {
-  '/welcome': '01 Welcome and Language',
-  '/login': '02 Phone Login',
-  '/login/otp': '03 OTP Verify',
-  '/profile/setup': '04 Profile Setup',
+  '/welcome': 'Apni zabaan chunein',
+  '/login': 'Apna mobile number likhein',
+  '/login/otp': 'SMS mein aaya code likhein',
+  '/profile/setup': 'Apni maloomat',
   '/home': '05 Home',
   '/apply': '06 Choose Application',
   '/apply/lesco_wrong_bill/q/1': '07 Guided Question',
@@ -27,23 +26,18 @@ const screens = {
 void main() {
   screens.forEach((path, name) {
     testWidgets('$path opens $name', (tester) async {
-      final router = createRouter(initialLocation: path);
-      await tester.pumpWidget(
-        ProviderScope(child: DarkhwastApp(router: router)),
-      );
-      await tester.pumpAndSettle();
+      await openApp(tester, path: path);
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.text(name), findsOneWidget);
     });
   });
 
-  testWidgets('the main journey runs from welcome to a saved record', (
+  testWidgets('the main journey runs from home to a saved record', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      ProviderScope(child: DarkhwastApp(router: createRouter())),
-    );
+    await openApp(tester, path: '/home');
     await tester.pumpAndSettle();
-    for (var i = 0; i < 14; i++) {
+    for (var i = 0; i < 10; i++) {
       await tester.tap(find.text('Aage chalein'));
       await tester.pumpAndSettle();
     }
@@ -55,8 +49,7 @@ void main() {
   });
 
   testWidgets('bottom tabs switch screens', (tester) async {
-    final router = createRouter(initialLocation: '/home');
-    await tester.pumpWidget(ProviderScope(child: DarkhwastApp(router: router)));
+    await openApp(tester, path: '/home');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

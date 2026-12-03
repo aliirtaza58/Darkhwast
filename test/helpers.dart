@@ -1,0 +1,78 @@
+import 'dart:async';
+
+import 'package:darkhwast/app.dart';
+import 'package:darkhwast/data/database.dart';
+import 'package:darkhwast/language.dart';
+import 'package:darkhwast/router.dart';
+import 'package:darkhwast/services/auth_service.dart';
+import 'package:darkhwast/services/speaker.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class FakeAuth implements AuthService {
+  @override
+  String phone = '';
+  @override
+  bool signedIn = false;
+  LoginError? sendError;
+  int codesSent = 0;
+  final _changes = StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get signedInChanges => _changes.stream;
+
+  @override
+  Future<void> sendCode(String mobile) async {
+    final error = sendError;
+    if (error != null) throw error;
+    phone = mobile;
+    codesSent++;
+  }
+
+  @override
+  Future<void> verify(String code) async {
+    if (code != '123456') throw LoginError.wrongCode;
+    _changes.add(true);
+  }
+}
+
+class FakeSpeaker implements Speaker {
+  final spoken = <String>[];
+
+  @override
+  Future<void> speak(String text, {required bool english}) async {
+    spoken.add(text);
+  }
+}
+
+// Opens the app on a phone-sized screen.
+Future<void> openApp(
+  WidgetTester tester, {
+  String path = '/welcome',
+  Locale language = romanUrdu,
+  AppDatabase? database,
+  FakeAuth? auth,
+  FakeSpeaker? speaker,
+  Size size = const Size(360, 800),
+}) {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  return tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(
+          database ?? AppDatabase(NativeDatabase.memory()),
+        ),
+        authProvider.overrideWithValue(auth ?? FakeAuth()),
+        speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
+        startLanguageProvider.overrideWithValue(language),
+      ],
+      child: DarkhwastApp(router: createRouter(initialLocation: path)),
+    ),
+  );
+}

@@ -1,10 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:darkhwast/app.dart';
 import 'package:darkhwast/l10n/app_localizations.dart';
+import 'package:darkhwast/language.dart';
 import 'package:darkhwast/ltr_numbers.dart';
-import 'package:darkhwast/router.dart';
 import 'package:darkhwast/theme.dart';
 import 'package:darkhwast/widgets/darkhwast_button.dart';
 import 'package:darkhwast/widgets/error_card.dart';
@@ -12,9 +11,10 @@ import 'package:darkhwast/widgets/option_card.dart';
 import 'package:darkhwast/widgets/speaker_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'helpers.dart';
 
 Widget wrap(Widget child, {Locale locale = romanUrdu, double textScale = 1}) {
   return MaterialApp(
@@ -160,26 +160,16 @@ void main() {
   testWidgets('each language has its own text and reading direction', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      ProviderScope(child: DarkhwastApp(router: createRouter())),
-    );
-    await tester.pumpAndSettle();
-    final button = find.byType(DarkhwastButton);
-    expect(Directionality.of(tester.element(button)), TextDirection.ltr);
-    expect(find.text('Aage chalein'), findsOneWidget);
+    await openApp(tester);
+    Future<void> check(String name, String next, TextDirection side) async {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      final button = find.widgetWithText(DarkhwastButton, next);
+      expect(Directionality.of(tester.element(button)), side);
+    }
 
-    ProviderScope.containerOf(tester.element(button))
-        .read(localeProvider.notifier)
-        .set(urdu);
-    await tester.pumpAndSettle();
-    expect(Directionality.of(tester.element(button)), TextDirection.rtl);
-    expect(find.text('آگے چلیں'), findsOneWidget);
-
-    ProviderScope.containerOf(tester.element(button))
-        .read(localeProvider.notifier)
-        .set(english);
-    await tester.pumpAndSettle();
-    expect(Directionality.of(tester.element(button)), TextDirection.ltr);
-    expect(find.text('Continue'), findsOneWidget);
+    await check('Roman Urdu', 'Aage chalein', TextDirection.ltr);
+    await check('اردو', 'آگے چلیں', TextDirection.rtl);
+    await check('English', 'Continue', TextDirection.ltr);
   });
 }
