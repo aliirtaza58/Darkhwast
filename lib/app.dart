@@ -1,24 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
+import 'language.dart';
 import 'theme.dart';
-
-const english = Locale('en');
-const urdu = Locale('ur');
-const romanUrdu = Locale.fromSubtags(languageCode: 'ur', scriptCode: 'Latn');
-
-class LocaleNotifier extends Notifier<Locale> {
-  @override
-  Locale build() => romanUrdu;
-
-  void set(Locale locale) => state = locale;
-}
-
-final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
-  LocaleNotifier.new,
-);
 
 class DarkhwastApp extends ConsumerWidget {
   const DarkhwastApp({super.key, required this.router});
@@ -27,14 +13,14 @@ class DarkhwastApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = ref.watch(localeProvider);
-    final isUrdu = locale == urdu;
+    final language = ref.watch(languageProvider);
+    final isUrdu = language == urdu;
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       theme: buildTheme(urduScript: isUrdu),
-      locale: locale,
+      locale: language,
       supportedLocales: AppLocalizations.supportedLocales,
       // the list inside AppLocalizations still uses Flutter's old Material package
       localizationsDelegates: const [
