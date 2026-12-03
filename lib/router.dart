@@ -1,13 +1,28 @@
 import 'package:go_router/go_router.dart';
 
 import 'screens/home_shell.dart';
+import 'screens/login_screen.dart';
+import 'screens/otp_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/welcome_screen.dart';
 
 GoRoute _page(String path, String name, {String? next}) {
   return GoRoute(
     path: path,
     builder: (context, state) => PlaceholderScreen(name: name, next: next),
   );
+}
+
+String firstPage({
+  required bool languageChosen,
+  required bool signedIn,
+  required bool hasProfile,
+}) {
+  if (!languageChosen) return '/welcome';
+  if (!signedIn) return '/login';
+  if (!hasProfile) return '/profile/setup';
+  return '/home';
 }
 
 // 18 routes for 20 screens: 18 is the empty state of /records and
@@ -17,10 +32,10 @@ GoRouter createRouter({String initialLocation = '/welcome'}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
-      _page('/welcome', '01 Welcome and Language', next: '/login'),
-      _page('/login', '02 Phone Login', next: '/login/otp'),
-      _page('/login/otp', '03 OTP Verify', next: '/profile/setup'),
-      _page('/profile/setup', '04 Profile Setup', next: '/home'),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/login/otp', builder: (_, _) => const OtpScreen()),
+      GoRoute(path: '/profile/setup', builder: (_, _) => const ProfileScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
