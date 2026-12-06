@@ -31,12 +31,33 @@ class Profiles extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Settings, Profiles])
+// One unfinished application per workflow. Lists and maps are saved as JSON.
+@DataClassName('DraftRow')
+class Drafts extends Table {
+  TextColumn get workflowId => text()();
+  TextColumn get answers => text()();
+  TextColumn get pending => text()();
+  TextColumn get ticks => text()();
+  IntColumn get step => integer()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {workflowId};
+}
+
+@DriftDatabase(tables: [Settings, Profiles, Drafts])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(drafts);
+    },
+  );
 
   Future<String?> setting(String key) async {
     final query = select(settings)..where((row) => row.key.equals(key));
@@ -53,6 +74,22 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> saveProfile(Profile profile) {
     return into(profiles).insertOnConflictUpdate(profile);
+  }
+
+  Future<DraftRow?> draft(String workflowId) {
+    final query = select(drafts)
+      ..where((row) => row.workflowId.equals(workflowId));
+    return query.getSingleOrNull();
+  }
+
+  Future<void> saveDraft(DraftRow draft) {
+    return into(drafts).insertOnConflictUpdate(draft);
+  }
+
+  Future<void> deleteDraft(String workflowId) {
+    return (delete(
+      drafts,
+    )..where((row) => row.workflowId.equals(workflowId))).go();
   }
 }
 
@@ -89,4 +126,9 @@ Future<AppDatabase> openAppDatabase() async {
 
 final databaseProvider = Provider<AppDatabase>(
   (ref) => throw UnimplementedError('set in main.dart'),
+);
+
+// Refresh with ref.invalidate(profileProvider) after saving the profile.
+final profileProvider = FutureProvider<Profile?>(
+  (ref) => ref.watch(databaseProvider).profile(),
 );
