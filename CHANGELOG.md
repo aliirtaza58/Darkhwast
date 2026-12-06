@@ -1,5 +1,23 @@
 # Changelog
 
+## Phase 2: login and profile (7 December 2026)
+
+Added:
+
+- Screen 01: choose Urdu, Roman Urdu or English. The choice is saved and can be read aloud
+- Screens 02 and 03: phone login with a 6-digit SMS code, a 60-second wait before sending again, and clear messages for a wrong or old code, no internet and too many tries
+- Screen 04: profile with name, CNIC, mobile number and city. The CNIC gets its dashes while typing, and Save scrolls to the first mistake
+- Encrypted database for settings and the profile. The key is kept in the phone's secure storage
+- A "try again" page if the saved data cannot be opened at start
+- Crash reports in release builds only, with the error type and code location but never the error text
+- Tests for the checks, the encryption, first-time setup and the start error page
+
+Changed from the plan:
+
+- One name is enough at setup, in Roman or Urdu letters. The letter check will ask for the Urdu name later
+- Basic read-aloud with the phone's voice came early, from phase 4
+- The mic buttons on the name fields wait for phase 4, and the Firestore backup waits for phase 7
+
 ## Phase 1: project setup (4 December 2026)
 
 Added:

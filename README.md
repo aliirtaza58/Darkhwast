@@ -6,7 +6,7 @@ Darkhwast is an independent writing aid. It is not a government app and has no l
 
 ## Status
 
-Phase 1 of 8 is in place: the theme, shared widgets and navigation for all 20 screens. The screens are placeholders until their phase is built. See `CHANGELOG.md`.
+Phases 1 and 2 of 8 are in place: the theme, shared widgets, navigation, language choice, phone login and profile. Screens from 05 on are placeholders until their phase is built. See `CHANGELOG.md`.
 
 ## What you need
 
@@ -14,6 +14,7 @@ Phase 1 of 8 is in place: the theme, shared widgets and navigation for all 20 sc
 - JDK 17
 - Android SDK command-line tools, with the licences accepted
 - An Android phone with Android 7.0 or later and USB debugging turned on
+- Your own Firebase project with Phone sign-in turned on. Put its `google-services.json` in `android/app/`. The app does not build without it
 
 ## Run the app
 
@@ -22,7 +23,7 @@ flutter pub get
 flutter run
 ```
 
-`flutter pub get` also makes the language files in `lib/l10n` from the `.arb` files.
+`flutter pub get` also makes the language files in `lib/l10n` from the `.arb` files. After changing a `.arb` file, run `flutter gen-l10n`. After changing a database table in `lib/data/database.dart`, run `dart run build_runner build`.
 
 ## Check and build
 
@@ -42,6 +43,8 @@ The APK is saved in `build/app/outputs/flutter-apk/`.
 | `lib/router.dart` | One route per screen |
 | `lib/widgets` | Shared buttons and cards |
 | `lib/screens` | App screens |
+| `lib/data` | Encrypted database for settings and the profile |
+| `lib/services` | Phone login and read-aloud |
 | `lib/l10n` | Urdu, Roman Urdu and English text |
 | `test` | Tests |
 
