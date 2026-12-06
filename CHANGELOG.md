@@ -1,5 +1,24 @@
 # Changelog
 
+## Phase 3: questions, documents and check report (7 December 2026)
+
+Added:
+
+- The LESCO wrong bill application is read from `assets/workflows/lesco_wrong_bill.json`, not written into the screens
+- Screen 05: home with the language switch, and a card to continue an unfinished application or delete it
+- Screen 06: list of application types with search. Only the LESCO bill works, the others say "coming soon"
+- Screen 07: one question per page, with a drawn bill showing where the reference number is, a month list, Yes and No cards, and "Not sure / Later"
+- Screen 09: documents to bring, marked Required, If you have it or Helpful, with the source and date it was last checked
+- Screen 10: check report with every rule from plan section 5.6. Each error has a "Fix it" button that opens the right question and comes back. The PDF button stays locked until nothing is left to fix
+- Every answer and tick is saved at once in the encrypted database, so the app opens at the same question after a restart
+- Checks for the reference number, amounts and bill month, with tests
+
+Changed from the plan:
+
+- Texts in the workflow file have Urdu, Roman Urdu and English versions
+- The documents list says "Also confirm with LESCO" instead of "As per LESCO guidance", because no official list was found
+- The voice button on questions waits for phase 4, and the Templates card on home was left out, because the one workflow already works without internet
+
 ## Phase 2: login and profile (7 December 2026)
 
 Added:

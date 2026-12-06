@@ -6,7 +6,7 @@ Darkhwast is an independent writing aid. It is not a government app and has no l
 
 ## Status
 
-Phases 1 and 2 of 8 are in place: the theme, shared widgets, navigation, language choice, phone login and profile. Screens from 05 on are placeholders until their phase is built. See `CHANGELOG.md`.
+Phases 1 to 3 of 8 are in place: language choice, phone login, profile, and the LESCO bill questions, documents list and check report. Screens from 08 and 11 on are placeholders until their phase is built. See `CHANGELOG.md`.
 
 ## What you need
 
@@ -43,7 +43,9 @@ The APK is saved in `build/app/outputs/flutter-apk/`.
 | `lib/router.dart` | One route per screen |
 | `lib/widgets` | Shared buttons and cards |
 | `lib/screens` | App screens |
-| `lib/data` | Encrypted database for settings and the profile |
+| `lib/data` | Encrypted database for settings, the profile and unfinished applications |
+| `assets/workflows` | One JSON file per application type, with its questions and documents |
+| `lib/workflow.dart`, `lib/check.dart` | Reads the JSON file, and checks an application before the PDF |
 | `lib/services` | Phone login and read-aloud |
 | `lib/l10n` | Urdu, Roman Urdu and English text |
 | `test` | Tests |
