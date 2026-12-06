@@ -3,6 +3,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../l10n/app_localizations.dart';
 import '../language.dart';
+import '../workflow.dart';
 
 class Speaker {
   final _tts = FlutterTts();
@@ -22,4 +23,12 @@ void readAloud(WidgetRef ref, String Function(AppLocalizations) pick) {
   final isEnglish = ref.read(languageProvider) == english;
   final texts = lookupAppLocalizations(isEnglish ? english : urdu);
   ref.read(speakerProvider).speak(pick(texts), english: isEnglish);
+}
+
+// Reads a text from the workflow file, in Urdu or English.
+void readAloudText(WidgetRef ref, Map<String, dynamic> texts) {
+  final isEnglish = ref.read(languageProvider) == english;
+  ref
+      .read(speakerProvider)
+      .speak(pick(texts, isEnglish ? english : urdu), english: isEnglish);
 }

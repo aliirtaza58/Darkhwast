@@ -10,13 +10,13 @@ class AppPage extends StatelessWidget {
     this.title,
     this.trailing,
     required this.children,
-    required this.bottom,
+    this.bottom,
   });
 
   final String? title;
   final Widget? trailing;
   final List<Widget> children;
-  final Widget bottom;
+  final Widget? bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +36,11 @@ class AppPage extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: bottom,
-            ),
+            if (bottom != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: bottom,
+              ),
           ],
         ),
       ),
