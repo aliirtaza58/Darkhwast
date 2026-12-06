@@ -107,7 +107,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             city: _city,
           ),
         );
-    if (mounted) context.go('/home');
+    ref.invalidate(profileProvider);
+    if (!mounted) return;
+    // the check report opens this page to fix a detail, so go back there
+    context.canPop() ? context.pop() : context.go('/home');
   }
 
   @override

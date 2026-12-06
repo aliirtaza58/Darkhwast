@@ -53,11 +53,9 @@ class DraftNotifier extends AsyncNotifier<Draft> {
         );
   }
 
-  Draft get _now => state.value ?? const Draft();
-
-  Future<void> answer(String key, Object? value) {
-    final now = _now;
-    return _save(
+  Future<void> answer(String key, Object? value) async {
+    final now = await future;
+    await _save(
       Draft(
         answers: {...now.answers, key: value},
         pending: {...now.pending}..remove(key),
@@ -68,9 +66,9 @@ class DraftNotifier extends AsyncNotifier<Draft> {
   }
 
   // "Pata nahi / Baad mein": the question stays open and the check report asks again.
-  Future<void> later(String key) {
-    final now = _now;
-    return _save(
+  Future<void> later(String key) async {
+    final now = await future;
+    await _save(
       Draft(
         answers: {...now.answers}..remove(key),
         pending: {...now.pending, key},
@@ -80,11 +78,11 @@ class DraftNotifier extends AsyncNotifier<Draft> {
     );
   }
 
-  Future<void> tick(String key, bool done) {
-    final now = _now;
+  Future<void> tick(String key, bool done) async {
+    final now = await future;
     final ticks = {...now.ticks};
     done ? ticks.add(key) : ticks.remove(key);
-    return _save(
+    await _save(
       Draft(
         answers: now.answers,
         pending: now.pending,
@@ -94,10 +92,10 @@ class DraftNotifier extends AsyncNotifier<Draft> {
     );
   }
 
-  Future<void> goTo(int step) {
-    final now = _now;
-    if (now.step == step) return Future.value();
-    return _save(
+  Future<void> goTo(int step) async {
+    final now = await future;
+    if (now.step == step) return;
+    await _save(
       Draft(
         answers: now.answers,
         pending: now.pending,

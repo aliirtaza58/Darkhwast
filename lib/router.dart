@@ -1,10 +1,15 @@
 import 'package:go_router/go_router.dart';
 
+import 'screens/check_screen.dart';
+import 'screens/choose_screen.dart';
+import 'screens/docs_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'screens/otp_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/question_screen.dart';
 import 'screens/welcome_screen.dart';
 
 GoRoute _page(String path, String name, {String? next}) {
@@ -40,7 +45,9 @@ GoRouter createRouter({String initialLocation = '/welcome'}) {
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [_page('/home', '05 Home', next: '/apply')],
+            routes: [
+              GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+            ],
           ),
           StatefulShellBranch(
             routes: [
@@ -52,11 +59,28 @@ GoRouter createRouter({String initialLocation = '/welcome'}) {
           ),
         ],
       ),
-      _page('/apply', '06 Choose Application', next: '$wf/q/1'),
-      _page('/apply/:wf/q/:n', '07 Guided Question', next: '$wf/q/1/voice'),
+      GoRoute(path: '/apply', builder: (_, _) => const ChooseScreen()),
+      GoRoute(
+        path: '/apply/:wf/q/:n',
+        builder: (_, state) => QuestionScreen(
+          workflowId: state.pathParameters['wf']!,
+          number: int.tryParse(state.pathParameters['n']!) ?? 1,
+          fixing: state.uri.queryParameters['fix'] == '1',
+        ),
+      ),
       _page('/apply/:wf/q/:n/voice', '08 Voice Input', next: '$wf/docs'),
-      _page('/apply/:wf/docs', '09 Documents Checklist', next: '$wf/check'),
-      _page('/apply/:wf/check', '10 Check Report', next: '$wf/preview'),
+      GoRoute(
+        path: '/apply/:wf/docs',
+        builder: (_, state) => DocsScreen(
+          workflowId: state.pathParameters['wf']!,
+          fixing: state.uri.queryParameters['fix'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/apply/:wf/check',
+        builder: (_, state) =>
+            CheckScreen(workflowId: state.pathParameters['wf']!),
+      ),
       _page('/apply/:wf/preview', '11 Preview and Edit', next: '$wf/submit'),
       _page('/apply/:wf/submit', '12 Where to Submit', next: '$wf/saved'),
       _page('/apply/:wf/saved', '20 Complaint Saved', next: '/records'),
