@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -8,7 +9,9 @@ import 'app.dart';
 import 'data/database.dart';
 import 'language.dart';
 import 'router.dart';
+import 'screens/startup_error_screen.dart';
 import 'services/auth_service.dart';
+import 'validators.dart';
 
 // Sends only the error type and the code location. Error messages can
 // contain what the user typed, so they are left out.
@@ -22,6 +25,16 @@ void _report(Object error, StackTrace? stack) {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await _start();
+  } catch (error, stack) {
+    // never delete the data here, the problem may go away on the next try
+    if (kReleaseMode && Firebase.apps.isNotEmpty) _report(error, stack);
+    runApp(StartupErrorApp(onRetry: main));
+  }
+}
+
+Future<void> _start() async {
   await Firebase.initializeApp();
   await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
     kReleaseMode,
@@ -38,6 +51,9 @@ Future<void> main() async {
   final database = await openAppDatabase();
   final language = localeFromSetting(await database.setting('language'));
   final auth = AuthService();
+  // after a restart the number comes from the signed-in account
+  auth.phone =
+      formatMobile(FirebaseAuth.instance.currentUser?.phoneNumber ?? '') ?? '';
   final hasProfile = await database.profile() != null;
 
   runApp(
