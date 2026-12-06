@@ -3,7 +3,14 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum LoginError { wrongCode, noInternet, tooManyTries, smsUnavailable, other }
+enum LoginError {
+  wrongCode,
+  codeExpired,
+  noInternet,
+  tooManyTries,
+  smsUnavailable,
+  other,
+}
 
 class AuthService {
   String phone = '';
@@ -18,6 +25,8 @@ class AuthService {
 
   // Finishes when the code is sent. Throws a LoginError if it cannot be sent.
   Future<void> sendCode(String mobile) async {
+    // a late sign-in from an earlier number must not carry over
+    if (signedIn) await FirebaseAuth.instance.signOut();
     if (mobile != phone) _resendToken = null;
     phone = mobile;
     final done = Completer<void>();
@@ -69,7 +78,8 @@ class AuthService {
       return LoginError.smsUnavailable;
     }
     return switch (e.code) {
-      'invalid-verification-code' || 'session-expired' => LoginError.wrongCode,
+      'invalid-verification-code' => LoginError.wrongCode,
+      'session-expired' => LoginError.codeExpired,
       'network-request-failed' => LoginError.noInternet,
       'too-many-requests' || 'quota-exceeded' => LoginError.tooManyTries,
       'operation-not-allowed' => LoginError.smsUnavailable,

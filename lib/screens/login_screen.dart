@@ -17,6 +17,7 @@ import '../widgets/speaker_button.dart';
 String loginErrorText(AppLocalizations l10n, LoginError error) {
   return switch (error) {
     LoginError.wrongCode => l10n.wrongCode,
+    LoginError.codeExpired => l10n.codeExpired,
     LoginError.noInternet => l10n.noInternet,
     LoginError.tooManyTries => l10n.tooManyTries,
     LoginError.smsUnavailable => l10n.smsUnavailable,

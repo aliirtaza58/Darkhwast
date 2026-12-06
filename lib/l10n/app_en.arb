@@ -44,6 +44,7 @@
   "cnicWrong": "Write all 13 digits, for example 35202-1234567-1",
   "mobileWrong": "Write an 11-digit number, for example 0300-1234567",
   "wrongCode": "The code is not right. Check the SMS and try again",
+  "codeExpired": "This code is too old. Tap Send again for a new code",
   "noInternet": "There is no internet. Turn it on and try again",
   "tooManyTries": "Too many tries. Please wait a while and try again",
   "smsUnavailable": "We cannot send an SMS to this number yet",

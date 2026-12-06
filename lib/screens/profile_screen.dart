@@ -31,6 +31,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _mobile = TextEditingController();
   String _city = cities.keys.first;
   bool _checked = false;
+  final _nameKey = GlobalKey();
+  final _urKey = GlobalKey();
+  final _cnicKey = GlobalKey();
+  final _mobileKey = GlobalKey();
 
   @override
   void initState() {
@@ -69,7 +73,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _save() async {
     setState(() => _checked = true);
     final mobile = formatMobile(_mobile.text);
-    if (_noName || _nameNotUrdu || !isValidCnic(_cnic.text) || mobile == null) {
+    final wrong = _noName
+        ? _nameKey
+        : _nameNotUrdu
+        ? _urKey
+        : !isValidCnic(_cnic.text)
+        ? _cnicKey
+        : mobile == null
+        ? _mobileKey
+        : null;
+    if (wrong != null || mobile == null) {
+      // the first mistake may be above the screen, so scroll to it
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final field = wrong?.currentContext;
+        if (field != null) {
+          Scrollable.ensureVisible(
+            field,
+            duration: const Duration(milliseconds: 300),
+          );
+        }
+      });
       return;
     }
     await ref
@@ -106,6 +129,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           style: text.bodyLarge!.copyWith(color: AppColors.muted),
         ),
         LabelledField(
+          key: _nameKey,
           label: l10n.nameRoman,
           controller: _nameRoman,
           textDirection: TextDirection.ltr,
@@ -113,6 +137,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           error: _checked && _noName ? l10n.nameMissing : null,
         ),
         LabelledField(
+          key: _urKey,
           label: l10n.nameUrdu,
           controller: _nameUr,
           textDirection: TextDirection.rtl,
@@ -120,6 +145,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           error: _checked && _nameNotUrdu ? l10n.nameNotUrdu : null,
         ),
         LabelledField(
+          key: _cnicKey,
           label: l10n.cnic,
           controller: _cnic,
           number: true,
@@ -130,6 +156,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               : null,
         ),
         LabelledField(
+          key: _mobileKey,
           label: l10n.mobile,
           controller: _mobile,
           number: true,

@@ -95,65 +95,71 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       minimumSize: const Size(44, 44),
       textStyle: text.labelLarge,
     );
-    return AppPage(
-      title: l10n.otpTitle,
-      trailing: SpeakerButton(
-        text: l10n.enterCode,
-        onPressed: () => readAloud(ref, (t) => t.enterCode),
-      ),
-      bottom: DarkhwastButton(
-        label: l10n.verify,
-        onPressed: code.length == 6 && !_busy
-            ? () => _run(() => ref.read(authProvider).verify(code))
-            : null,
-      ),
-      children: [
-        Text(l10n.enterCode, style: text.headlineMedium),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              ltrNumbers(l10n.sentTo(ref.read(authProvider).phone)),
-              style: text.bodyLarge!.copyWith(color: AppColors.muted),
-            ),
-            TextButton(
-              onPressed: () => context.pop(),
-              style: link,
-              child: Text(l10n.change),
-            ),
-          ],
+    // going back while a check runs would lose the sign-in when it finishes
+    return PopScope(
+      canPop: !_busy,
+      child: AppPage(
+        title: l10n.otpTitle,
+        trailing: SpeakerButton(
+          text: l10n.enterCode,
+          onPressed: () => readAloud(ref, (t) => t.enterCode),
         ),
-        _codeBoxes(l10n, code),
-        if (error != null)
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              loginErrorText(l10n, error),
-              style: text.bodyLarge!.copyWith(color: AppColors.attention),
-            ),
+        bottom: DarkhwastButton(
+          label: l10n.verify,
+          onPressed: code.length == 6 && !_busy
+              ? () => _run(() => ref.read(authProvider).verify(code))
+              : null,
+        ),
+        children: [
+          Text(l10n.enterCode, style: text.headlineMedium),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                ltrNumbers(l10n.sentTo(ref.read(authProvider).phone)),
+                style: text.bodyLarge!.copyWith(color: AppColors.muted),
+              ),
+              TextButton(
+                onPressed: _busy ? null : () => context.pop(),
+                style: link,
+                child: Text(l10n.change),
+              ),
+            ],
           ),
-        Row(
-          spacing: 8,
-          children: [
-            const Icon(LucideIcons.info, size: 18, color: AppColors.muted),
-            Expanded(
+          _codeBoxes(l10n, code),
+          if (error != null)
+            Semantics(
+              liveRegion: true,
               child: Text(
-                l10n.codeAutoFill,
-                style: text.bodySmall!.copyWith(color: AppColors.muted),
+                loginErrorText(l10n, error),
+                style: text.bodyLarge!.copyWith(color: AppColors.attention),
               ),
             ),
-          ],
-        ),
-        Center(
-          child: TextButton(
-            onPressed: _secondsLeft == 0 && !_busy ? _resend : null,
-            style: link,
-            child: Text(
-              _secondsLeft == 0 ? l10n.resend : ltrNumbers(l10n.resendIn(time)),
+          Row(
+            spacing: 8,
+            children: [
+              const Icon(LucideIcons.info, size: 18, color: AppColors.muted),
+              Expanded(
+                child: Text(
+                  l10n.codeAutoFill,
+                  style: text.bodySmall!.copyWith(color: AppColors.muted),
+                ),
+              ),
+            ],
+          ),
+          Center(
+            child: TextButton(
+              onPressed: _secondsLeft == 0 && !_busy ? _resend : null,
+              style: link,
+              child: Text(
+                _secondsLeft == 0
+                    ? l10n.resend
+                    : ltrNumbers(l10n.resendIn(time)),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
