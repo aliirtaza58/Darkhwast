@@ -84,8 +84,8 @@ void main() {
   });
 
   test('times and counts are kept whole inside Urdu text', () {
-    expect(ltrNumbers('دوبارہ 0:45'), 'دوبارہ ⁦0:45⁩');
-    expect(ltrNumbers('سوال 1 / 6'), 'سوال ⁦1 / 6⁩');
+    expect(ltrNumbers('دوبارہ 0:45'), 'دوبارہ \u20660:45\u2069');
+    expect(ltrNumbers('سوال 1 / 6'), 'سوال \u20661 / 6\u2069');
   });
 
   testWidgets('CNIC keeps its order inside Urdu text', (tester) async {

@@ -36,7 +36,8 @@ class QuestionScreen extends ConsumerStatefulWidget {
 class _QuestionScreenState extends ConsumerState<QuestionScreen> {
   final _text = TextEditingController();
   Object? _choice;
-  bool _filled = false;
+  String? _filledKey;
+  Object? _filledValue;
   bool _needAnswer = false;
   bool _busy = false;
 
@@ -98,11 +99,14 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
     final questions = workflow.visibleQuestions(draft.answers);
     final number = widget.number.clamp(1, questions.length);
     final question = questions[number - 1];
-    if (!_filled) {
-      _filled = true;
-      final saved = draft.answers[question.key];
+    // refill when the saved answer changed on another page, such as a fix
+    // from the check report. Typing does not save, so it is not wiped.
+    final saved = draft.answers[question.key];
+    if (question.key != _filledKey || saved != _filledValue) {
+      _filledKey = question.key;
+      _filledValue = saved;
       _choice = saved;
-      if (saved is String) _text.text = saved;
+      _text.text = saved is String ? saved : '';
     }
     final label = pick(question.label, language);
     final help = pick(question.help, language);
@@ -196,6 +200,9 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
           for (var i = 0; i < 12; i++)
             DateTime(now.year, now.month - i).toString().substring(0, 7),
         ];
+        // keep an older saved month visible instead of hiding it
+        final chosen = _choice;
+        if (chosen is String && !months.contains(chosen)) months.add(chosen);
         return Semantics(
           label: pick(question.label, language),
           child: DropdownButtonFormField<String>(

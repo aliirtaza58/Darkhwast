@@ -89,13 +89,16 @@ void main() {
       expect(workflow.visibleQuestions({}), hasLength(5));
       expect(workflow.visibleQuestions({'usualAmount': '6000'}), hasLength(6));
       final keys = workflow
-          .visibleDocs({'hasPreviousBill': true})
+          .visibleDocs({'usualAmount': '6000', 'hasPreviousBill': true})
           .map((d) => d.key);
       expect(keys, contains('previousBill'));
       expect(
         workflow.visibleDocs({}).map((d) => d.key),
         isNot(contains('previousBill')),
       );
+      // the usual bill was removed, so the old yes no longer counts
+      final stale = workflow.visibleDocs({'hasPreviousBill': true});
+      expect(stale.map((d) => d.key), isNot(contains('previousBill')));
     });
   });
 

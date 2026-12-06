@@ -61,10 +61,7 @@ void main() {
     expect(find.textContaining('2 / 2'), findsNothing);
     await tapText(tester, 'Is mahine ka bill');
     await tapText(tester, 'Shanakhti card (CNIC)');
-    expect(
-      find.textContaining('2 / 2'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('2 / 2'), findsOneWidget);
     expect(find.text('Pichhla bill'), findsOneWidget);
     await tapText(tester, 'Aage chalein');
 

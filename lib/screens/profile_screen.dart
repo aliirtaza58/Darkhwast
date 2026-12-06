@@ -95,6 +95,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       });
       return;
     }
+    // kept before the wait, because the page may close while saving
+    final container = ProviderScope.containerOf(context, listen: false);
     await ref
         .read(databaseProvider)
         .saveProfile(
@@ -107,7 +109,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             city: _city,
           ),
         );
-    ref.invalidate(profileProvider);
+    container.invalidate(profileProvider);
     if (!mounted) return;
     // the check report opens this page to fix a detail, so go back there
     context.canPop() ? context.pop() : context.go('/home');

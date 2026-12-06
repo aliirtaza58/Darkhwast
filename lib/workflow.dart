@@ -84,8 +84,20 @@ class Workflow {
   List<Question> visibleQuestions(Map<String, Object?> answers) =>
       questions.where((q) => showIfPasses(q.showIf, answers)).toList();
 
-  List<DocItem> visibleDocs(Map<String, Object?> answers) =>
-      checklist.where((d) => showIfPasses(d.showIf, answers)).toList();
+  // Answers of hidden questions are left out, so an old "yes" to a question
+  // that is no longer asked cannot add a document or reach the letter.
+  Map<String, Object?> visibleAnswers(Map<String, Object?> answers) {
+    final keys = visibleQuestions(answers).map((q) => q.key).toSet();
+    return {
+      for (final entry in answers.entries)
+        if (keys.contains(entry.key)) entry.key: entry.value,
+    };
+  }
+
+  List<DocItem> visibleDocs(Map<String, Object?> answers) {
+    final shown = visibleAnswers(answers);
+    return checklist.where((d) => showIfPasses(d.showIf, shown)).toList();
+  }
 }
 
 // Rules look like "usualAmount != null" or "hasPreviousBill == true".
