@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:darkhwast/app.dart';
 import 'package:darkhwast/data/database.dart';
@@ -6,6 +8,7 @@ import 'package:darkhwast/language.dart';
 import 'package:darkhwast/router.dart';
 import 'package:darkhwast/services/auth_service.dart';
 import 'package:darkhwast/services/speaker.dart';
+import 'package:darkhwast/workflow.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
@@ -71,6 +74,12 @@ Future<void> openApp(
         authProvider.overrideWithValue(auth ?? FakeAuth()),
         speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
         startLanguageProvider.overrideWithValue(language),
+        // the asset bundle does not finish loading under the test clock
+        workflowProvider.overrideWith(
+          (ref, id) => Workflow(
+            jsonDecode(File('assets/workflows/$id.json').readAsStringSync()),
+          ),
+        ),
       ],
       child: DarkhwastApp(router: createRouter(initialLocation: path)),
     ),

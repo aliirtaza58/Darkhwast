@@ -46,7 +46,7 @@ void main() {
     await tester.enterText(field(2), '3520212345671');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('05 Home'), findsOneWidget);
+    expect(find.text('What do you want to do?'), findsOneWidget);
     final profile = await database.profile();
     expect(profile!.cnic, '35202-1234567-1');
     expect(profile.phone, '0300-0000001');

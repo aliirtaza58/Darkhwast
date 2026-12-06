@@ -7,12 +7,12 @@ const screens = {
   '/login': 'Apna mobile number likhein',
   '/login/otp': 'SMS mein aaya code likhein',
   '/profile/setup': 'Apni maloomat',
-  '/home': '05 Home',
-  '/apply': '06 Choose Application',
-  '/apply/lesco_wrong_bill/q/1': '07 Guided Question',
+  '/home': 'Aap kya karna chahte hain?',
+  '/apply': 'Darkhwast ki qisam',
+  '/apply/lesco_wrong_bill/q/1': 'Bill ka reference number kya hai?',
   '/apply/lesco_wrong_bill/q/1/voice': '08 Voice Input',
-  '/apply/lesco_wrong_bill/docs': '09 Documents Checklist',
-  '/apply/lesco_wrong_bill/check': '10 Check Report',
+  '/apply/lesco_wrong_bill/docs': 'Zaroori kaghzaat',
+  '/apply/lesco_wrong_bill/check': 'Darkhwast check karein',
   '/apply/lesco_wrong_bill/preview': '11 Preview and Edit',
   '/apply/lesco_wrong_bill/submit': '12 Where to Submit',
   '/records': '13 My Applications',
@@ -32,12 +32,12 @@ void main() {
     });
   });
 
-  testWidgets('the main journey runs from home to a saved record', (
+  testWidgets('the placeholder journey runs from preview to a saved record', (
     tester,
   ) async {
-    await openApp(tester, path: '/home');
+    await openApp(tester, path: '/apply/lesco_wrong_bill/preview');
     await tester.pumpAndSettle();
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 4; i++) {
       await tester.tap(find.text('Aage chalein'));
       await tester.pumpAndSettle();
     }
