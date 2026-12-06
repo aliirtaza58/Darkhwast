@@ -36,9 +36,10 @@ class DocsScreen extends ConsumerWidget {
     final docs = workflow.visibleDocs(draft.answers);
     final required = docs.where((d) => d.level == 'required').toList();
     final done = required.where((d) => draft.ticks.contains(d.key)).length;
+    // generated code puts the placeholders in alphabetical order
     final source = l10n.docsSource(
-      pick(workflow.source, language),
       dayName(workflow.lastReviewed, language),
+      pick(workflow.source, language),
     );
 
     return AppPage(

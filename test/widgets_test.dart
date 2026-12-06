@@ -83,6 +83,11 @@ void main() {
     expect(find.byTooltip('Sunein: Nayi Darkhwast'), findsOneWidget);
   });
 
+  test('times and counts are kept whole inside Urdu text', () {
+    expect(ltrNumbers('دوبارہ 0:45'), 'دوبارہ ⁦0:45⁩');
+    expect(ltrNumbers('سوال 1 / 6'), 'سوال ⁦1 / 6⁩');
+  });
+
   testWidgets('CNIC keeps its order inside Urdu text', (tester) async {
     const cnic = '35202-1234567-1';
     final text = ltrNumbers('جیسے $cnic');

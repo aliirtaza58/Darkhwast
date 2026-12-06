@@ -78,7 +78,8 @@ class _ChooseScreenState extends ConsumerState<ChooseScreen> {
             icon: LucideIcons.zap,
             title: title,
             active: true,
-            meta: l10n.minutes(workflow.office, workflow.minutes),
+            // generated code puts the placeholders in alphabetical order
+            meta: l10n.minutes(workflow.minutes, workflow.office),
             onTap: _open,
           ),
         if (showGas)

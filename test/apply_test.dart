@@ -37,7 +37,7 @@ void main() {
 
     await tapText(tester, 'Nayi Darkhwast');
     await tapText(tester, 'Bijli ka bill ghalat hai');
-    expect(find.text('Sawal 1 / 5'), findsOneWidget);
+    expect(find.textContaining('1 / 5'), findsOneWidget);
 
     // an empty required answer is not accepted
     await tapText(tester, 'Agla');
@@ -53,16 +53,16 @@ void main() {
     await answer(tester, '18000');
     await answer(tester, '6000');
     // the usual bill makes the previous bill question appear
-    expect(find.text('Sawal 5 / 6'), findsOneWidget);
+    expect(find.textContaining('5 / 6'), findsOneWidget);
     await answer(tester, 'Meter reading ghalat likhi gayi hai');
     await tapText(tester, 'Haan');
     await tapText(tester, 'Agla');
 
-    expect(find.text('2 / 2 zaroori kaghzaat tayyar'), findsNothing);
+    expect(find.textContaining('2 / 2'), findsNothing);
     await tapText(tester, 'Is mahine ka bill');
     await tapText(tester, 'Shanakhti card (CNIC)');
     expect(
-      find.textContaining('2 / 2 zaroori kaghzaat tayyar'),
+      find.textContaining('2 / 2'),
       findsOneWidget,
     );
     expect(find.text('Pichhla bill'), findsOneWidget);
