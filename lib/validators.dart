@@ -58,3 +58,28 @@ class CnicFormatter extends TextInputFormatter {
     );
   }
 }
+
+// LESCO reference: 14 digits, sometimes with a U or R after them.
+// TODO-VERIFY: check the format against a real LESCO bill.
+bool isValidLescoRef(String text) {
+  final clean = westernDigits(text).replaceAll(RegExp(r'[\s-]'), '');
+  return RegExp(r'^\d{14}[UuRr]?$').hasMatch(clean);
+}
+
+// Gives the amount in rupees, or null if it is not a number above zero.
+int? parseAmount(String text) {
+  final clean = westernDigits(text).replaceAll(RegExp(r'[\s,]'), '');
+  if (!RegExp(r'^\d+$').hasMatch(clean)) return null;
+  final amount = int.parse(clean);
+  return amount > 0 ? amount : null;
+}
+
+// Months are saved as 2026-11. The bill month cannot be in the future.
+bool isPastOrThisMonth(String month, DateTime now) {
+  final match = RegExp(r'^(\d{4})-(\d{2})$').firstMatch(month);
+  if (match == null) return false;
+  final year = int.parse(match[1]!);
+  final number = int.parse(match[2]!);
+  if (number < 1 || number > 12) return false;
+  return year * 12 + number <= now.year * 12 + now.month;
+}

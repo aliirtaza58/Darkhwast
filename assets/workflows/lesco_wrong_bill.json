@@ -1,0 +1,155 @@
+{
+  "id": "lesco_wrong_bill",
+  "version": 1,
+  "lastReviewed": "2026-12-07",
+  "source": {
+    "ur": "لیسکو اور نیپرا کی ویب سائٹس",
+    "roman": "LESCO aur NEPRA ki websites",
+    "en": "LESCO and NEPRA websites"
+  },
+  "title": {
+    "ur": "بجلی کا بل غلط ہے",
+    "roman": "Bijli ka bill ghalat hai",
+    "en": "Electricity bill is wrong"
+  },
+  "shortTitle": {
+    "ur": "بجلی بل شکایت",
+    "roman": "Bijli Bill Shikayat",
+    "en": "Electricity bill complaint"
+  },
+  "office": "LESCO",
+  "minutes": 5,
+  "questions": [
+    {
+      "key": "refNo",
+      "type": "text",
+      "validate": "lesco_ref",
+      "hint": "bill_ref",
+      "voice": true,
+      "required": true,
+      "short": {"ur": "ریفرنس نمبر", "roman": "Reference number", "en": "Reference number"},
+      "label": {
+        "ur": "بل کا ریفرنس نمبر کیا ہے؟",
+        "roman": "Bill ka reference number kya hai?",
+        "en": "What is the reference number on the bill?"
+      },
+      "placeholder": {"ur": "14 ہندسوں کا نمبر", "roman": "14 hindson ka number", "en": "14-digit number"},
+      "help": {
+        "ur": "بل کے اوپر لکھا 14 ہندسوں کا نمبر۔ آخر میں U یا R ہو تو وہ بھی لکھیں",
+        "roman": "Bill ke upar likha 14 hindson ka number. Aakhir mein U ya R ho to woh bhi likhein",
+        "en": "The 14-digit number at the top of the bill. If it ends with U or R, write that too"
+      }
+    },
+    {
+      "key": "month",
+      "type": "month",
+      "validate": "past_month",
+      "required": true,
+      "short": {"ur": "بل کا مہینہ", "roman": "Bill ka mahina", "en": "Bill month"},
+      "label": {
+        "ur": "کس مہینے کا بل غلط ہے؟",
+        "roman": "Kis mahine ka bill ghalat hai?",
+        "en": "Which month's bill is wrong?"
+      }
+    },
+    {
+      "key": "billedAmount",
+      "type": "amount",
+      "validate": "amount",
+      "voice": true,
+      "required": true,
+      "short": {"ur": "بل کی رقم", "roman": "Bill ki raqam", "en": "Bill amount"},
+      "label": {
+        "ur": "بل پر کتنی رقم لکھی ہے؟",
+        "roman": "Bill par kitni raqam likhi hai?",
+        "en": "What amount is written on the bill?"
+      },
+      "placeholder": {"ur": "مثلاً 18000", "roman": "Jaise 18000", "en": "For example 18000"}
+    },
+    {
+      "key": "usualAmount",
+      "type": "amount",
+      "validate": "amount",
+      "voice": true,
+      "required": false,
+      "short": {"ur": "عام بل", "roman": "Aam bill", "en": "Usual bill"},
+      "label": {
+        "ur": "عام طور پر کتنا بل آتا ہے؟",
+        "roman": "Aam taur par kitna bill aata hai?",
+        "en": "How much is your bill usually?"
+      },
+      "placeholder": {"ur": "مثلاً 6000", "roman": "Jaise 6000", "en": "For example 6000"},
+      "help": {
+        "ur": "معلوم نہ ہو تو یہ سوال چھوڑ دیں",
+        "roman": "Maloom na ho to yeh sawal chhor dein",
+        "en": "If you do not know, skip this question"
+      }
+    },
+    {
+      "key": "issue",
+      "type": "longText",
+      "voice": true,
+      "rewrite": true,
+      "required": true,
+      "short": {"ur": "مسئلہ", "roman": "Masla", "en": "The problem"},
+      "label": {
+        "ur": "مسئلہ کیا ہے؟ اپنے الفاظ میں بتائیں",
+        "roman": "Masla kya hai? Apne alfaaz mein batayein",
+        "en": "What is the problem? Tell us in your own words"
+      },
+      "placeholder": {
+        "ur": "مثلاً میٹر ریڈنگ غلط لکھی گئی ہے",
+        "roman": "Jaise: meter reading ghalat likhi gayi hai",
+        "en": "For example: the meter reading was written wrong"
+      }
+    },
+    {
+      "key": "hasPreviousBill",
+      "type": "yesNo",
+      "required": true,
+      "showIf": "usualAmount != null",
+      "short": {"ur": "پچھلا بل", "roman": "Pichhla bill", "en": "Previous bill"},
+      "label": {
+        "ur": "کیا آپ کے پاس پچھلا بل ہے؟",
+        "roman": "Kya aap ke paas pichhla bill hai?",
+        "en": "Do you have a previous bill?"
+      },
+      "help": {
+        "ur": "پچھلا بل دکھاتا ہے کہ عام بل کتنا آتا ہے",
+        "roman": "Pichhla bill dikhata hai ke aam bill kitna aata hai",
+        "en": "A previous bill shows what your usual bill is"
+      }
+    }
+  ],
+  "checklist": [
+    {
+      "key": "currentBill",
+      "level": "required",
+      "copy": "photocopy",
+      "label": {"ur": "اس مہینے کا بل", "roman": "Is mahine ka bill", "en": "This month's bill"},
+      "reason": {"ur": "غلط رقم دکھانے کے لیے", "roman": "Ghalat raqam dikhane ke liye", "en": "To show the wrong amount"}
+    },
+    {
+      "key": "cnicCopy",
+      "level": "required",
+      "copy": "photocopy",
+      "label": {"ur": "شناختی کارڈ", "roman": "Shanakhti card (CNIC)", "en": "Identity card (CNIC)"},
+      "reason": {"ur": "آپ کی پہچان کے لیے", "roman": "Aap ki pehchan ke liye", "en": "To show who you are"}
+    },
+    {
+      "key": "previousBill",
+      "level": "conditional",
+      "copy": "photocopy",
+      "showIf": "hasPreviousBill == true",
+      "label": {"ur": "پچھلا بل", "roman": "Pichhla bill", "en": "Previous bill"},
+      "reason": {"ur": "فرق دکھانے کے لیے", "roman": "Farq dikhane ke liye", "en": "To show the difference"}
+    },
+    {
+      "key": "meterPhoto",
+      "level": "helpful",
+      "copy": "print",
+      "label": {"ur": "میٹر ریڈنگ کی تصویر", "roman": "Meter reading ki photo", "en": "Photo of the meter reading"},
+      "reason": {"ur": "ریڈنگ کا ثبوت", "roman": "Reading ka saboot", "en": "Proof of the reading"}
+    }
+  ]
+}
