@@ -53,11 +53,20 @@ class DraftNotifier extends AsyncNotifier<Draft> {
         );
   }
 
+  // Changing an answer drops edited letter paragraphs, which would be out of date.
+  Map<String, Object?> _withoutEdits(Map<String, Object?> answers) => {
+    for (final entry in answers.entries)
+      if (!entry.key.startsWith('letter.')) entry.key: entry.value,
+  };
+
   Future<void> answer(String key, Object? value) async {
     final now = await future;
+    final kept = key.startsWith('letter.')
+        ? now.answers
+        : _withoutEdits(now.answers);
     await _save(
       Draft(
-        answers: {...now.answers, key: value},
+        answers: {...kept, key: value},
         pending: {...now.pending}..remove(key),
         ticks: now.ticks,
         step: now.step,
@@ -84,7 +93,7 @@ class DraftNotifier extends AsyncNotifier<Draft> {
     done ? ticks.add(key) : ticks.remove(key);
     await _save(
       Draft(
-        answers: now.answers,
+        answers: _withoutEdits(now.answers),
         pending: now.pending,
         ticks: ticks,
         step: now.step,

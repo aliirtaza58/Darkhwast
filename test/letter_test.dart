@@ -5,6 +5,7 @@ import 'package:darkhwast/data/draft.dart';
 import 'package:darkhwast/language.dart';
 import 'package:darkhwast/letter.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +69,37 @@ void main() {
     final request = parts.firstWhere((p) => p.key == 'request');
     expect(request.urdu, 'میری درخواست');
     expect(request.meaning, isNull);
+  });
+
+  test('a skipped usual bill leaves no empty amount', () {
+    final parts = buildLetter(
+      workflow: workflow,
+      draft: Draft(answers: {...answers, 'usualAmount': ''}),
+      profile: profile,
+      language: romanUrdu,
+      now: DateTime(2026, 12, 7),
+    );
+    expect(
+      parts.firstWhere((p) => p.key == 'body').urdu,
+      isNot(contains('جبکہ')),
+    );
+  });
+
+  test('changing an answer drops edited paragraphs', () async {
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(
+          AppDatabase(NativeDatabase.memory()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final draft = container.read(draftProvider('lesco_wrong_bill').notifier);
+    await draft.answer(editKey('body'), 'پرانا');
+    await draft.answer('billedAmount', 15000);
+    final now = await container.read(draftProvider('lesco_wrong_bill').future);
+    expect(now.answers.containsKey(editKey('body')), isFalse);
+    expect(now.answers['billedAmount'], 15000);
   });
 
   test('the PDF html escapes what the user typed', () {

@@ -156,7 +156,7 @@ Future<void> openApp(
           database ?? AppDatabase(NativeDatabase.memory()),
         ),
         authProvider.overrideWithValue(auth ?? FakeAuth()),
-        deleteKeyProvider.overrideWithValue(() async {}),
+        clearCacheProvider.overrideWithValue(() async {}),
         speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         pdfProvider.overrideWithValue(pdf ?? FakePdf()),

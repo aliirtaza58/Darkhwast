@@ -52,7 +52,7 @@ List<LetterPart> buildLetter({
   var bodyMeaning = isEnglish
       ? 'Sir, the bill for $monthMeaning shows Rs $billed'
       : 'Janab, $monthMeaning ke bill mein $billed rupay likhe hain';
-  if (usual != null) {
+  if (usual != null && '$usual'.isNotEmpty) {
     body += '، جبکہ عام طور پر میرا بل $usual روپے آتا ہے';
     bodyMeaning += isEnglish
         ? ', while my usual bill is Rs $usual'

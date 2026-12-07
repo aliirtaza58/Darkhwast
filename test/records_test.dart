@@ -45,10 +45,10 @@ void main() {
 
     await tapText(tester, 'Meri Darkhwastein dekhein');
     expect(find.textContaining('Bijli bill shikayat'), findsOneWidget);
-    expect(find.text('Jawab ka intezar'), findsOneWidget);
+    expect(find.text('LESCO ke jawab ka intezar'), findsOneWidget);
     expect(find.textContaining('Sab'), findsOneWidget);
 
-    await tapText(tester, 'Jawab ka intezar');
+    await tapText(tester, 'LESCO ke jawab ka intezar');
     expect(find.text('Darkhwast ki tafseel'), findsOneWidget);
     expect(find.textContaining('12112531234567'), findsOneWidget);
     await tapText(tester, 'Badlein');

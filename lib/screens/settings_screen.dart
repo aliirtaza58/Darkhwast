@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../data/draft.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../services/reminders.dart';
@@ -43,12 +44,15 @@ class SettingsScreen extends ConsumerWidget {
     try {
       await ref.read(remindersProvider).cancelAll();
     } catch (_) {}
+    // the key stays, as the database is still open and now empty
     try {
-      await ref.read(deleteKeyProvider)();
+      await ref.read(clearCacheProvider)();
     } catch (_) {}
     await ref.read(authProvider).deleteAccount();
     ref.invalidate(profileProvider);
     ref.invalidate(complaintsProvider);
+    ref.invalidate(draftProvider);
+    ref.invalidate(settingProvider);
     router.go('/welcome');
   }
 

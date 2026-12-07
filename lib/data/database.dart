@@ -114,7 +114,7 @@ class AppDatabase extends _$AppDatabase {
     for (final table in allTables) {
       await delete(table).go();
     }
-  });
+  }).then((_) => customStatement('VACUUM'));
 
   Future<int> addComplaint(ComplaintsCompanion complaint) {
     return into(complaints).insert(complaint);
@@ -138,11 +138,13 @@ QueryExecutor openEncrypted(File file, String key) {
   );
 }
 
-// Without its key the database file can never be read again.
-// Tests replace this, as the phone's key store is not there.
-final deleteKeyProvider = Provider<Future<void> Function()>(
-  (ref) =>
-      () => const FlutterSecureStorage().delete(key: 'db_key'),
+// Deletes the app's cache folder, where shared PDFs are left.
+// Tests replace this, as there is no phone folder there.
+final clearCacheProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
+    final cache = await getTemporaryDirectory();
+    if (cache.existsSync()) cache.deleteSync(recursive: true);
+  },
 );
 
 Future<AppDatabase> openAppDatabase() async {

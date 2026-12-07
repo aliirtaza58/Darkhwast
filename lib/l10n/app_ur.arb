@@ -183,7 +183,7 @@
   "filterOpen": "جاری",
   "filterSolved": "حل",
   "statusReady": "تیار، جمع نہیں ہوئی",
-  "statusWaiting": "جواب کا انتظار",
+  "statusWaiting": "لیسکو کے جواب کا انتظار",
   "statusSolved": "حل ہو گیا",
   "madeOn": "تیار کی",
   "noApplications": "ابھی کوئی درخواست نہیں",
@@ -259,5 +259,6 @@
   "scanNote": "یہ لیسکو فارم کے عام خانے ہیں۔ تصویر سے اردو فارم پڑھنا ابھی نہیں چلتا۔ اپنے اصل فارم سے ملا لیں۔",
   "prevField": "پچھلا خانہ",
   "nextField": "اگلا خانہ",
-  "exampleLabel": "مثال"
+  "exampleLabel": "مثال",
+  "saveFailed": "محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں"
 }

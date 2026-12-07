@@ -169,7 +169,7 @@
   "filterOpen": "Open",
   "filterSolved": "Solved",
   "statusReady": "Ready, not handed in",
-  "statusWaiting": "Waiting for an answer",
+  "statusWaiting": "Waiting for LESCO's answer",
   "statusSolved": "Solved",
   "madeOn": "Made on",
   "noApplications": "No applications yet",
@@ -224,5 +224,6 @@
   "scanNote": "These are the usual boxes on a LESCO form. Reading an Urdu form from a photo does not work yet. Compare with your real form.",
   "prevField": "Previous box",
   "nextField": "Next box",
-  "exampleLabel": "Example"
+  "exampleLabel": "Example",
+  "saveFailed": "Could not save. Please try again"
 }

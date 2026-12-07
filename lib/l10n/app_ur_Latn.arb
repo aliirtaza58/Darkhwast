@@ -169,7 +169,7 @@
   "filterOpen": "Jari",
   "filterSolved": "Hal",
   "statusReady": "Tayyar, jama nahi hui",
-  "statusWaiting": "Jawab ka intezar",
+  "statusWaiting": "LESCO ke jawab ka intezar",
   "statusSolved": "Hal ho gaya",
   "madeOn": "Tayyar ki",
   "noApplications": "Abhi koi darkhwast nahi",
@@ -224,5 +224,6 @@
   "scanNote": "Yeh LESCO form ke aam khane hain. Photo se Urdu form parhna abhi nahi chalta. Apne asal form se mila lein.",
   "prevField": "Pichhla khana",
   "nextField": "Agla khana",
-  "exampleLabel": "Misaal"
+  "exampleLabel": "Misaal",
+  "saveFailed": "Save nahi ho saki. Dobara koshish karein"
 }

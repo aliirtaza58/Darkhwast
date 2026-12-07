@@ -47,54 +47,62 @@ class _SubmitScreenState extends ConsumerState<SubmitScreen> {
     final l10n = AppLocalizations.of(context);
     final router = GoRouter.of(context);
     final language = ref.read(languageProvider);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
-    final workflow = await ref.read(workflowProvider(widget.workflowId).future);
-    final draft = await ref.read(draftProvider(widget.workflowId).future);
-    final profile = await ref.read(profileProvider.future);
-    if (profile == null) return;
+    try {
+      final workflow = await ref.read(
+        workflowProvider(widget.workflowId).future,
+      );
+      final draft = await ref.read(draftProvider(widget.workflowId).future);
+      final profile = await ref.read(profileProvider.future);
+      if (profile == null) throw StateError('no profile');
 
-    final now = DateTime.now();
-    final remindAt = submitted
-        ? now.add(const Duration(days: followUpDays))
-        : null;
-    final letter = buildLetter(
-      workflow: workflow,
-      draft: draft,
-      profile: profile,
-      language: language,
-      now: now,
-    );
-    final receipt = _receipt.text.trim();
-    final id = await ref
-        .read(databaseProvider)
-        .addComplaint(
-          ComplaintsCompanion.insert(
-            workflowId: widget.workflowId,
-            month: '${draft.answers['month'] ?? ''}',
-            refNo: '${draft.answers['refNo'] ?? ''}',
-            letter: jsonEncode([
-              for (final part in letter) [part.key, part.urdu],
-            ]),
-            receipt: Value(receipt.isEmpty ? null : receipt),
-            status: submitted ? 'submitted' : 'ready',
-            createdAt: now,
-            submittedAt: Value(submitted ? now : null),
-            remindAt: Value(remindAt),
-          ),
-        );
-    ref.invalidate(complaintsProvider);
-    if (remindAt != null) {
-      // a reminder that fails must not lose the saved record
-      try {
-        await ref
-            .read(remindersProvider)
-            .schedule(id, remindAt, l10n.reminderTitle, l10n.reminderBody);
-      } catch (_) {}
+      final now = DateTime.now();
+      final remindAt = submitted
+          ? now.add(const Duration(days: followUpDays))
+          : null;
+      final letter = buildLetter(
+        workflow: workflow,
+        draft: draft,
+        profile: profile,
+        language: language,
+        now: now,
+      );
+      final receipt = _receipt.text.trim();
+      final id = await ref
+          .read(databaseProvider)
+          .addComplaint(
+            ComplaintsCompanion.insert(
+              workflowId: widget.workflowId,
+              month: '${draft.answers['month'] ?? ''}',
+              refNo: '${draft.answers['refNo'] ?? ''}',
+              letter: jsonEncode([
+                for (final part in letter) [part.key, part.urdu],
+              ]),
+              receipt: Value(receipt.isEmpty ? null : receipt),
+              status: submitted ? 'submitted' : 'ready',
+              createdAt: now,
+              submittedAt: Value(submitted ? now : null),
+              remindAt: Value(remindAt),
+            ),
+          );
+      ref.invalidate(complaintsProvider);
+      if (remindAt != null) {
+        // a reminder that fails must not lose the saved record
+        try {
+          await ref
+              .read(remindersProvider)
+              .schedule(id, remindAt, l10n.reminderTitle, l10n.reminderBody);
+        } catch (_) {}
+      }
+      await ref.read(draftProvider(widget.workflowId).notifier).clear();
+      router.go(
+        submitted ? '/apply/${widget.workflowId}/saved?id=$id' : '/records',
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+      if (mounted) setState(() => _busy = false);
     }
-    await ref.read(draftProvider(widget.workflowId).notifier).clear();
-    router.go(
-      submitted ? '/apply/${widget.workflowId}/saved?id=$id' : '/records',
-    );
   }
 
   @override
