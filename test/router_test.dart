@@ -10,7 +10,7 @@ const screens = {
   '/home': 'Aap kya karna chahte hain?',
   '/apply': 'Darkhwast ki qisam',
   '/apply/lesco_wrong_bill/q/1': 'Bill ka reference number kya hai?',
-  '/apply/lesco_wrong_bill/q/1/voice': '08 Voice Input',
+  '/apply/lesco_wrong_bill/q/1/voice': 'Bol kar batayein',
   '/apply/lesco_wrong_bill/docs': 'Zaroori kaghzaat',
   '/apply/lesco_wrong_bill/check': 'Darkhwast check karein',
   '/apply/lesco_wrong_bill/preview': '11 Preview and Edit',

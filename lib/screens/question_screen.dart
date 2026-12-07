@@ -75,6 +75,18 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
     );
   }
 
+  // the voice page gives back the words the user confirmed, or null
+  Future<void> _speak(int number) async {
+    final said = await context.push<String>(
+      '/apply/${widget.workflowId}/q/$number/voice',
+    );
+    if (said == null || !mounted) return;
+    setState(() {
+      _text.text = said;
+      _needAnswer = false;
+    });
+  }
+
   void _next(Workflow workflow, Question question) {
     final value = question.type == 'month' || question.type == 'yesNo'
         ? _choice
@@ -160,6 +172,24 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
         ),
         if (question.hint == 'bill_ref') _BillHint(help: help),
         _input(question, l10n, language),
+        if (question.voice) ...[
+          Row(
+            spacing: 12,
+            children: [
+              const Expanded(child: Divider(color: AppColors.border)),
+              Text(
+                l10n.or,
+                style: text.labelLarge!.copyWith(color: AppColors.muted),
+              ),
+              const Expanded(child: Divider(color: AppColors.border)),
+            ],
+          ),
+          DarkhwastButton.secondary(
+            label: l10n.speakButton,
+            icon: LucideIcons.mic,
+            onPressed: _busy ? null : () => _speak(number),
+          ),
+        ],
         if (help.isNotEmpty && question.hint == null)
           Text(help, style: text.bodySmall!.copyWith(color: AppColors.muted)),
         if (_needAnswer)

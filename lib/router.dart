@@ -10,6 +10,7 @@ import 'screens/otp_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/question_screen.dart';
+import 'screens/voice_screen.dart';
 import 'screens/welcome_screen.dart';
 
 GoRoute _page(String path, String name, {String? next}) {
@@ -68,7 +69,13 @@ GoRouter createRouter({String initialLocation = '/welcome'}) {
           fixing: state.uri.queryParameters['fix'] == '1',
         ),
       ),
-      _page('/apply/:wf/q/:n/voice', '08 Voice Input', next: '$wf/docs'),
+      GoRoute(
+        path: '/apply/:wf/q/:n/voice',
+        builder: (_, state) => VoiceScreen(
+          workflowId: state.pathParameters['wf']!,
+          number: int.tryParse(state.pathParameters['n']!) ?? 1,
+        ),
+      ),
       GoRoute(
         path: '/apply/:wf/docs',
         builder: (_, state) => DocsScreen(

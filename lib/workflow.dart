@@ -25,6 +25,7 @@ class Question {
       hint = json['hint'],
       showIf = json['showIf'],
       required = json['required'] ?? false,
+      voice = json['voice'] ?? false,
       short = json['short'],
       label = json['label'],
       placeholder = json['placeholder'],
@@ -36,6 +37,7 @@ class Question {
   final String? hint;
   final String? showIf;
   final bool required;
+  final bool voice;
   final Map<String, dynamic> short;
   final Map<String, dynamic> label;
   final Map<String, dynamic>? placeholder;

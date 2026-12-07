@@ -8,6 +8,7 @@ import 'package:darkhwast/language.dart';
 import 'package:darkhwast/router.dart';
 import 'package:darkhwast/services/auth_service.dart';
 import 'package:darkhwast/services/speaker.dart';
+import 'package:darkhwast/services/voice.dart';
 import 'package:darkhwast/workflow.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -51,6 +52,31 @@ class FakeSpeaker implements Speaker {
   }
 }
 
+// Hears the given words, or fails with the given error.
+class FakeVoice implements Voice {
+  String words = '';
+  VoiceError? error;
+  int listens = 0;
+
+  @override
+  Future<void> listen({
+    required bool english,
+    required void Function(String words, bool done) onWords,
+    required void Function(VoiceError error) onError,
+    void Function(double level)? onLevel,
+  }) async {
+    listens++;
+    final failure = error;
+    failure == null ? onWords(words, true) : onError(failure);
+  }
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> cancel() async {}
+}
+
 // Opens the app on a phone-sized screen.
 Future<void> openApp(
   WidgetTester tester, {
@@ -59,6 +85,7 @@ Future<void> openApp(
   AppDatabase? database,
   FakeAuth? auth,
   FakeSpeaker? speaker,
+  FakeVoice? voice,
   Size size = const Size(360, 800),
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -73,6 +100,7 @@ Future<void> openApp(
         ),
         authProvider.overrideWithValue(auth ?? FakeAuth()),
         speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
+        voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         startLanguageProvider.overrideWithValue(language),
         // the asset bundle does not finish loading under the test clock
         workflowProvider.overrideWith(
