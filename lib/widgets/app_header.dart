@@ -19,7 +19,8 @@ class AppHeader extends StatelessWidget {
         children: [
           if (context.canPop())
             IconButton(
-              onPressed: () => context.pop(),
+              // maybePop lets a screen with steps go back one step first
+              onPressed: () => Navigator.maybePop(context),
               tooltip: AppLocalizations.of(context).back,
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               icon: Icon(

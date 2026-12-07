@@ -34,16 +34,28 @@ For each field give:
 - printed: the label exactly as printed on the form, in its own language
 - label: a short name for the field in Urdu script (ur), Roman Urdu (roman)
   and simple English (en)
-- help: one or two short, simple sentences saying what to write there, in ur,
-  roman and en, for someone with little schooling
+- help: one short, simple sentence saying what to write there, in ur, roman
+  and en, for someone with little schooling
 - example: a short made-up example answer, or "" for signatures
 - kind: one of name (the applicant's own name), father (father's or
   husband's name), cnic, mobile, address, date, reference (an electricity or
   gas bill reference or consumer number), number, signature, text
 
 Also give title (the form's name) and purpose (one short sentence on what the
-form is for) in ur, roman and en. Set readable to false and fields to an
-empty list when the photo is not a form or cannot be read.
+form is for) in ur, roman and en, and direction: rtl if the form is mostly in
+Urdu, else ltr.
+
+Then give blocks: the whole form from top to bottom, so it can be drawn again
+as a clean digital copy. Each block is one of:
+- heading: a printed heading or title, text exactly as printed
+- text: a printed sentence, note or declaration, text exactly as printed
+- field: a box to fill in, with field set to its number in the fields list
+  (0 for the first field) and text set to its printed label
+Leave out logos, stamps and parts for office use only. Use field -1 for
+heading and text blocks.
+
+Set readable to false and fields and blocks to empty lists when the photo is
+not a form or cannot be read.
 ''';
 
 Schema _threeLanguages() => Schema.object(
@@ -59,6 +71,16 @@ final _formSchema = Schema.object(
     'readable': Schema.boolean(),
     'title': _threeLanguages(),
     'purpose': _threeLanguages(),
+    'direction': Schema.enumString(enumValues: ['ltr', 'rtl']),
+    'blocks': Schema.array(
+      items: Schema.object(
+        properties: {
+          'type': Schema.enumString(enumValues: ['heading', 'text', 'field']),
+          'text': Schema.string(),
+          'field': Schema.integer(),
+        },
+      ),
+    ),
     'fields': Schema.array(
       items: Schema.object(
         properties: {
@@ -143,24 +165,56 @@ class Scanner {
       throw ScanError.failed;
     }
     final form = jsonDecode(response.text ?? '{}') as Map<String, dynamic>;
-    final fields = [
-      for (final field in form['fields'] as List? ?? [])
-        if (field is Map)
-          {
-            'printed': '${field['printed'] ?? ''}',
-            'label': _texts(field['label']),
-            'help': _texts(field['help']),
-            'example': '${field['example'] ?? ''}',
-            'kind': fieldKinds.contains(field['kind']) ? field['kind'] : 'text',
-          },
-    ];
+    final raw = form['fields'] as List? ?? [];
+    final fields = <Map<String, dynamic>>[];
+    for (var i = 0; i < raw.length; i++) {
+      final field = raw[i];
+      if (field is! Map) continue;
+      final printed = '${field['printed'] ?? ''}';
+      fields.add({
+        'id': i,
+        'printed': printed,
+        'label': _texts(field['label']),
+        'help': _texts(field['help']),
+        'example': '${field['example'] ?? ''}',
+        'kind': guessKind(printed, '${field['kind']}'),
+      });
+    }
     if (form['readable'] == false || fields.isEmpty) throw ScanError.notAForm;
+    final ids = {for (final field in fields) field['id']};
     return {
       'title': _texts(form['title']),
       'purpose': _texts(form['purpose']),
+      'direction': form['direction'] == 'rtl' ? 'rtl' : 'ltr',
       'fields': fields,
+      'blocks': [
+        for (final block in form['blocks'] as List? ?? [])
+          if (block is Map &&
+              (block['type'] != 'field' || ids.contains(block['field'])))
+            {
+              'type': '${block['type']}',
+              'text': '${block['text'] ?? ''}',
+              'field': block['field'] is int ? block['field'] : -1,
+            },
+      ],
     };
   }
+}
+
+// Gemini sometimes calls a CNIC, date or phone box plain text, so the
+// printed label decides for these, which keeps their format checks on.
+String guessKind(String printed, String kind) {
+  if (!fieldKinds.contains(kind)) kind = 'text';
+  if (kind != 'text' && kind != 'number') return kind;
+  final label = printed.toLowerCase();
+  // date first, so "CNIC issue date" is a date and not a CNIC
+  if (RegExp(r'\bdate\b|تاریخ').hasMatch(label)) return 'date';
+  if (RegExp(r'cnic|\bn\.?i\.?c\b|identity card|شناختی').hasMatch(label)) {
+    return 'cnic';
+  }
+  // a plain "phone" may be a landline, which the mobile check would refuse
+  if (RegExp(r'mobile|\bcell\b|موبائل').hasMatch(label)) return 'mobile';
+  return kind;
 }
 
 // Makes sure all three languages are there, using English for a missing one.

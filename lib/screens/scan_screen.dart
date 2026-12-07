@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../data/database.dart';
+import '../filled_form.dart';
 import '../language.dart';
 import '../ltr_numbers.dart';
 import '../number_parser.dart';
+import '../services/pdf.dart';
 import '../services/scanner.dart';
 import '../services/speaker.dart';
 import '../services/voice.dart';
@@ -137,12 +139,32 @@ const formFields = [
   },
 ];
 
+// The title used for the digital copy of the usual LESCO boxes.
+const _templateTitle = {
+  'ur': 'بجلی کے بل کی شکایت',
+  'roman': 'Bijli ke bill ki shikayat',
+  'en': 'Electricity bill complaint',
+};
+
 const _numberKinds = {'cnic', 'mobile', 'reference', 'number'};
 
-enum _Step { start, reading, failed, boxes, summary }
+// What each kind of box lets the user type, so a wrong format cannot go in.
+List<TextInputFormatter>? _formatters(String kind) => switch (kind) {
+  'cnic' => [CnicFormatter()],
+  'mobile' => [
+    FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹+\- ]')),
+    LengthLimitingTextInputFormatter(15),
+  ],
+  'reference' => [FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹ uUrR-]'))],
+  'number' => [FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹]'))],
+  _ => null,
+};
 
-// 15 Scan Form and Explain. Gemini reads the photo of any form, and the app
-// shows each box the form asks for, explains it and helps fill it in.
+enum _Step { start, reading, failed, boxes, confirm, form }
+
+// 15 Scan Form and Explain. Gemini reads the photo of any form, the app
+// explains each box and helps fill it in, then shows a clean digital copy of
+// the form with the answers in place, ready to save as a PDF or share.
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({super.key});
 
@@ -159,6 +181,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   final _fromProfile = <int>{};
   int _at = 0;
   bool _listening = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -206,7 +229,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final profile = await ref.read(profileProvider.future);
     if (!mounted) return;
     final known = {
-      'name': profile?.nameRoman,
+      'name': form?['direction'] == 'rtl'
+          ? profile?.nameUr
+          : profile?.nameRoman,
       'cnic': profile?.cnic,
       'mobile': profile?.phone,
     };
@@ -228,7 +253,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     }
     setState(() {
       _form = form;
-      _fields = fields;
+      // the LESCO guide boxes have no id, so they get their place in the list
+      _fields = [
+        for (var i = 0; i < fields.length; i++)
+          {...fields[i], 'id': fields[i]['id'] ?? i},
+      ];
       _answers = answers;
       _at = 0;
       _step = _Step.boxes;
@@ -238,6 +267,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Future<void> _speak(int index) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final controller = _answers[index];
+    final kind = _fields[index]['kind'] as String;
     setState(() => _listening = true);
     await ref
         .read(voiceProvider)
@@ -246,12 +277,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           onWords: (words, done) {
             if (!mounted) return;
             setState(() {
-              _answers[index].text = _spokenValue(
-                _fields[index]['kind'],
-                words,
-              );
-              _fromProfile.remove(index);
               if (done) _listening = false;
+              // the box may have been removed while the user was speaking
+              final at = _answers.indexOf(controller);
+              if (at == -1) return;
+              controller.text = _spokenValue(kind, words);
+              _fromProfile.remove(at);
             });
           },
           onError: (_) {
@@ -276,6 +307,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         .text;
   }
 
+  Future<void> _pickDate(int index) async {
+    final controller = _answers[index];
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted || !_answers.contains(controller)) return;
+    String two(int n) => n.toString().padLeft(2, '0');
+    controller.text = '${two(picked.day)}-${two(picked.month)}-${picked.year}';
+  }
+
   String? _problem(int index, AppLocalizations l10n) {
     final kind = _fields[index]['kind'];
     final value = _answers[index].text.trim();
@@ -289,6 +333,27 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       return l10n.exampleRef;
     }
     return null;
+  }
+
+  // The first box with a wrong CNIC or number, which must be fixed first.
+  int? _firstWrong(AppLocalizations l10n) {
+    for (var i = 0; i < _fields.length; i++) {
+      if (_problem(i, l10n) != null) return i;
+    }
+    return null;
+  }
+
+  // Goes on to the next step, or to the first box that is still wrong.
+  void _goTo(_Step step, AppLocalizations l10n) {
+    final wrong = _firstWrong(l10n);
+    setState(() {
+      if (wrong == null) {
+        _step = step;
+      } else {
+        _at = wrong;
+        _step = _Step.boxes;
+      }
+    });
   }
 
   void _notThis() {
@@ -306,6 +371,48 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     });
   }
 
+  // The form for the digital copy, with only the boxes the user kept.
+  Map<String, dynamic> get _filledForm => {
+    ...(_form ?? {'title': _templateTitle, 'direction': 'ltr'}),
+    'fields': _fields,
+  };
+
+  Map<int, String> get _values => {
+    for (var i = 0; i < _fields.length; i++)
+      _fields[i]['id'] as int: _answers[i].text.trim(),
+  };
+
+  Future<void> _pdf(bool share) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final maker = ref.read(pdfProvider);
+    setState(() => _busy = true);
+    try {
+      final bytes = await maker.makeForm(_filledForm, _values);
+      if (bytes == null) throw Exception('no pdf');
+      share ? await maker.share(bytes) : await maker.save(bytes);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pdfFailed)));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  // The phone's back button goes one step back instead of leaving the screen.
+  void _stepBack() {
+    setState(() {
+      switch (_step) {
+        case _Step.form:
+          _step = _Step.confirm;
+        case _Step.confirm:
+          _step = _Step.boxes;
+        case _Step.boxes when _at > 0:
+          _at--;
+        default:
+          _step = _Step.start;
+      }
+    });
+  }
+
   String _errorText(AppLocalizations l10n) {
     return switch (_error) {
       ScanError.noInternet => l10n.scanNoInternet,
@@ -318,25 +425,33 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AppPage(
-      title: l10n.scanTitle,
-      trailing: SpeakerButton(
-        text: l10n.scanTitle,
-        onPressed: () => readAloud(
-          ref,
-          (t) => _step == _Step.start
-              ? '${t.scanTitle}۔ ${t.scanStartHint}'
-              : '${t.scanTitle}۔ ${t.scanNote}',
-        ),
-      ),
-      bottom: _bottom(l10n),
-      children: switch (_step) {
-        _Step.start => _startView(l10n),
-        _Step.reading => _readingView(l10n),
-        _Step.failed => _failedView(l10n),
-        _Step.boxes => _boxesView(l10n),
-        _Step.summary => _summaryView(l10n),
+    final inside = {_Step.boxes, _Step.confirm, _Step.form}.contains(_step);
+    return PopScope(
+      canPop: !inside,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _stepBack();
       },
+      child: AppPage(
+        title: l10n.scanTitle,
+        trailing: SpeakerButton(
+          text: l10n.scanTitle,
+          onPressed: () => readAloud(
+            ref,
+            (t) => _step == _Step.start
+                ? '${t.scanTitle}۔ ${t.scanStartHint}'
+                : '${t.scanTitle}۔ ${t.scanNote}',
+          ),
+        ),
+        bottom: _bottom(l10n),
+        children: switch (_step) {
+          _Step.start => _startView(l10n),
+          _Step.reading => _readingView(l10n),
+          _Step.failed => _failedView(l10n),
+          _Step.boxes => _boxesView(l10n),
+          _Step.confirm => _confirmView(l10n),
+          _Step.form => _formView(l10n),
+        },
+      ),
     );
   }
 
@@ -364,6 +479,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         return null;
       case _Step.boxes:
         final last = _at == _fields.length - 1;
+        final wrong = _problem(_at, l10n) != null;
         return Row(
           spacing: 12,
           children: [
@@ -376,21 +492,51 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             Expanded(
               child: DarkhwastButton(
                 label: last ? l10n.scanDone : l10n.nextField,
-                onPressed: () => setState(() {
-                  if (last) {
-                    _step = _Step.summary;
-                  } else {
-                    _at++;
-                  }
-                }),
+                // a wrong CNIC or number must be fixed first, an empty box is fine
+                onPressed: wrong
+                    ? null
+                    : last
+                    ? () => _goTo(_Step.confirm, l10n)
+                    : () => setState(() => _at++),
               ),
             ),
           ],
         );
-      case _Step.summary:
-        return DarkhwastButton.secondary(
-          label: l10n.scanBack,
-          onPressed: () => setState(() => _step = _Step.boxes),
+      case _Step.confirm:
+        return Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: DarkhwastButton.secondary(
+                label: l10n.scanEdit,
+                icon: LucideIcons.pencil,
+                onPressed: () => setState(() => _step = _Step.boxes),
+              ),
+            ),
+            Expanded(
+              child: DarkhwastButton(
+                label: l10n.next,
+                onPressed: () => _goTo(_Step.form, l10n),
+              ),
+            ),
+          ],
+        );
+      case _Step.form:
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpace.s1,
+          children: [
+            DarkhwastButton(
+              label: _busy ? l10n.makingPdf : l10n.makePdf,
+              icon: LucideIcons.download,
+              onPressed: _busy ? null : () => _pdf(false),
+            ),
+            DarkhwastButton.secondary(
+              label: l10n.sharePdf,
+              icon: LucideIcons.share2,
+              onPressed: _busy ? null : () => _pdf(true),
+            ),
+          ],
         );
     }
   }
@@ -447,15 +593,64 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     ];
   }
 
-  // The label as printed on the paper, so the user can find the box.
-  Widget _printed(String printed, TextStyle style) {
+  // Printed form text, right to left in the Urdu font when it is Urdu.
+  Widget _printed(String printed, TextStyle style, {TextAlign? align}) {
     final urduText = hasUrduLetters(printed);
     return Text(
-      printed,
+      ltrNumbers(printed),
+      textAlign: align,
       textDirection: urduText ? TextDirection.rtl : TextDirection.ltr,
       style: urduText
           ? style.copyWith(fontFamily: nastaliq, height: 1.9)
           : style,
+    );
+  }
+
+  String _shownValue(int i, AppLocalizations l10n) {
+    if (_fields[i]['kind'] == 'signature') return l10n.scanSign;
+    final value = _answers[i].text.trim();
+    return value.isEmpty ? l10n.emptyAnswer : value;
+  }
+
+  // One box with what the user wrote in it. Tapping it opens that box.
+  Widget _answerRow(int i, AppLocalizations l10n, {required bool editOnTap}) {
+    final text = Theme.of(context).textTheme;
+    final language = ref.watch(languageProvider);
+    final current = _step == _Step.boxes && i == _at;
+    return Semantics(
+      button: true,
+      selected: current,
+      label: '${pick(_fields[i]['label'], language)}: ${_shownValue(i, l10n)}',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => setState(() {
+          _at = i;
+          if (editOnTap) _step = _Step.boxes;
+        }),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: current ? AppColors.primaryTint : AppColors.card,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: current ? AppColors.primary : AppColors.border,
+              width: current ? 2.5 : 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              Text(
+                pick(_fields[i]['label'], language),
+                style: text.bodySmall!.copyWith(color: AppColors.muted),
+              ),
+              _printed(_shownValue(i, l10n), text.labelLarge!),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -470,63 +665,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final form = _form;
 
     return [
-      if (form != null) ...[
+      if (form != null)
         Text(pick(form['title'], language), style: text.titleMedium),
-        Text(pick(form['purpose'], language), style: text.bodyLarge),
-      ],
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            for (var i = 0; i < _fields.length; i++)
-              Semantics(
-                button: true,
-                selected: i == _at,
-                label: pick(_fields[i]['label'], language),
-                excludeSemantics: true,
-                child: InkWell(
-                  onTap: () => setState(() => _at = i),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    alignment: AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(
-                      color: i == _at ? AppColors.primaryTint : null,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
-                        color: i == _at ? AppColors.primary : AppColors.border,
-                        width: i == _at ? 2.5 : 1,
-                      ),
-                    ),
-                    child: _printed(
-                      _fields[i]['printed'] as String,
-                      text.bodySmall!.copyWith(color: AppColors.muted),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      Row(
-        spacing: 8,
-        children: [
-          const Icon(LucideIcons.info, size: 18, color: AppColors.muted),
-          Expanded(
-            child: Text(
-              l10n.scanTip,
-              style: text.bodySmall!.copyWith(color: AppColors.muted),
-            ),
-          ),
-        ],
-      ),
+      // the explanation sits right above the box the user is filling in
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
@@ -536,7 +677,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
+          spacing: 6,
           children: [
             if (form != null)
               Align(
@@ -551,21 +692,24 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   onPressed: () => readAloudText(ref, help),
                 ),
                 Expanded(
-                  child: Text(pick(label, language), style: text.titleMedium),
+                  child: Text(
+                    '${_at + 1}/${_fields.length}  ${pick(label, language)}',
+                    style: text.titleMedium,
+                  ),
                 ),
               ],
             ),
-            Text(
-              '${l10n.scanOnForm}:',
-              style: text.bodySmall!.copyWith(color: AppColors.muted),
-            ),
-            _printed(field['printed'] as String, text.labelLarge!),
             Text(ltrNumbers(pick(help, language)), style: text.bodyLarge),
             if (example.isNotEmpty)
               Text(
                 ltrNumbers('${l10n.exampleLabel}: $example'),
                 style: text.labelLarge!.copyWith(color: AppColors.primary),
               ),
+            Text(
+              '${l10n.scanOnForm}:',
+              style: text.bodySmall!.copyWith(color: AppColors.muted),
+            ),
+            _printed(field['printed'] as String, text.labelLarge!),
           ],
         ),
       ),
@@ -577,18 +721,35 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           label: l10n.scanAnswer,
           controller: _answers[_at],
           number: _numberKinds.contains(kind),
-          formatters: kind == 'cnic' ? [CnicFormatter()] : null,
+          formatters: _formatters(kind),
+          hint: kind == 'date' ? l10n.scanPickDate : null,
+          onTap: kind == 'date' ? () => _pickDate(_at) : null,
+          // a date picked by mistake can be taken out again
+          prefix: kind == 'date' && _answers[_at].text.isNotEmpty
+              ? IconButton(
+                  tooltip: l10n.scanClear,
+                  icon: const Icon(LucideIcons.x),
+                  onPressed: _answers[_at].clear,
+                )
+              : null,
           helper: _fromProfile.contains(_at) ? l10n.scanFromProfile : null,
           error: _problem(_at, l10n),
         ),
-        DarkhwastButton.secondary(
-          label: l10n.scanSpeak,
-          icon: LucideIcons.mic,
-          onPressed: _listening ? null : () => _speak(_at),
-        ),
+        if (kind != 'date')
+          DarkhwastButton.secondary(
+            label: l10n.scanSpeak,
+            icon: LucideIcons.mic,
+            onPressed: _listening ? null : () => _speak(_at),
+          ),
       ],
       if (_fields.length > 1)
         TextButton(onPressed: _notThis, child: Text(l10n.scanNotThis)),
+      Text(
+        l10n.scanTip,
+        style: text.bodySmall!.copyWith(color: AppColors.muted),
+      ),
+      for (var i = 0; i < _fields.length; i++)
+        _answerRow(i, l10n, editOnTap: false),
       Row(
         spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,67 +765,82 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     ];
   }
 
-  List<Widget> _summaryView(AppLocalizations l10n) {
-    final language = ref.watch(languageProvider);
+  List<Widget> _confirmView(AppLocalizations l10n) {
     final text = Theme.of(context).textTheme;
-    final messenger = ScaffoldMessenger.of(context);
     return [
       Text(l10n.scanSummary, style: text.titleMedium),
       Text(l10n.scanSummaryHint, style: text.bodyLarge),
       for (var i = 0; i < _fields.length; i++)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
+        _answerRow(i, l10n, editOnTap: true),
+    ];
+  }
+
+  // The clean digital copy of the scanned form, drawn the same way as the PDF.
+  List<Widget> _formView(AppLocalizations l10n) {
+    final text = Theme.of(context).textTheme;
+    final form = _filledForm;
+    final values = _values;
+    final kinds = {for (final field in _fields) field['id']: field['kind']};
+    final rtl = form['direction'] == 'rtl';
+    return [
+      Text(l10n.scanFormTitle, style: text.titleMedium),
+      Text(l10n.scanFormHint, style: text.bodyLarge),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pick(_fields[i]['label'], language),
-                      style: text.bodySmall!.copyWith(color: AppColors.muted),
-                    ),
-                    _printed(
-                      _fields[i]['printed'] as String,
-                      text.bodySmall!.copyWith(color: AppColors.muted),
-                    ),
-                    Text(
-                      _fields[i]['kind'] == 'signature'
-                          ? l10n.scanSign
-                          : _answers[i].text.trim().isEmpty
-                          ? l10n.emptyAnswer
-                          : ltrNumbers(_answers[i].text.trim()),
-                      style: text.labelLarge,
-                    ),
-                  ],
-                ),
-              ),
-              if (_fields[i]['kind'] != 'signature' &&
-                  _answers[i].text.trim().isNotEmpty)
-                IconButton(
-                  tooltip: l10n.scanCopy,
-                  constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
+              for (final block in formBlocks(form))
+                if (block['type'] == 'heading')
+                  _printed(
+                    '${block['text']}',
+                    text.titleMedium!.copyWith(fontWeight: FontWeight.bold),
+                    align: TextAlign.center,
+                  )
+                else if (block['type'] == 'text')
+                  _printed('${block['text']}', text.bodyMedium!)
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 4,
+                    children: [
+                      _printed(
+                        '${block['text']}',
+                        text.bodyMedium!.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      Container(
+                        constraints: const BoxConstraints(minHeight: 36),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.black),
+                        ),
+                        child: kinds[block['field']] == 'signature'
+                            ? const SizedBox()
+                            : _printed(
+                                values[block['field']] ?? '',
+                                text.bodyLarge!,
+                              ),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(LucideIcons.copy, color: AppColors.primary),
-                  onPressed: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: _answers[i].text.trim()),
-                    );
-                    messenger.showSnackBar(
-                      SnackBar(content: Text(l10n.scanCopied)),
-                    );
-                  },
-                ),
             ],
           ),
         ),
+      ),
+      Text(
+        l10n.scanCopyNote,
+        style: text.bodySmall!.copyWith(color: AppColors.muted),
+      ),
     ];
   }
 }

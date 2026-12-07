@@ -16,6 +16,7 @@ class LabelledField extends StatelessWidget {
     this.textDirection,
     this.formatters,
     this.autofillHints,
+    this.onTap,
   });
 
   final String label;
@@ -28,6 +29,8 @@ class LabelledField extends StatelessWidget {
   final TextDirection? textDirection;
   final List<TextInputFormatter>? formatters;
   final List<String>? autofillHints;
+  // set for boxes filled by a picker, such as a date, instead of typing
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +44,8 @@ class LabelledField extends StatelessWidget {
       style: number ? text.bodyLarge!.copyWith(fontFamily: inter) : null,
       inputFormatters: formatters,
       autofillHints: autofillHints,
+      readOnly: onTap != null,
+      onTap: onTap,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: number ? const TextStyle(fontFamily: inter) : null,

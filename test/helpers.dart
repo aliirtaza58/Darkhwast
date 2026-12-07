@@ -122,6 +122,17 @@ class FakePdf implements PdfMaker {
     return Uint8List.fromList([1, 2, 3]);
   }
 
+  final forms = <Map<int, String>>[];
+
+  @override
+  Future<Uint8List?> makeForm(
+    Map<String, dynamic> form,
+    Map<int, String> answers,
+  ) async {
+    forms.add(answers);
+    return Uint8List.fromList([1, 2, 3]);
+  }
+
   @override
   Future<void> save(Uint8List bytes) async => saved++;
 
