@@ -11,6 +11,7 @@ import 'package:darkhwast/router.dart';
 import 'package:darkhwast/services/auth_service.dart';
 import 'package:darkhwast/services/pdf.dart';
 import 'package:darkhwast/services/reminders.dart';
+import 'package:darkhwast/services/scanner.dart';
 import 'package:darkhwast/services/speaker.dart';
 import 'package:darkhwast/services/voice.dart';
 import 'package:darkhwast/workflow.dart';
@@ -91,6 +92,18 @@ class FakeVoice implements Voice {
   Future<void> cancel() async {}
 }
 
+// Gives the given lines as if read from a photo, or null when cancelled.
+class FakeScanner implements Scanner {
+  List<String>? lines = [];
+  int scans = 0;
+
+  @override
+  Future<List<String>?> scan() async {
+    scans++;
+    return lines;
+  }
+}
+
 class FakePdf implements PdfMaker {
   final made = <List<LetterPart>>[];
   int saved = 0;
@@ -143,6 +156,7 @@ Future<void> openApp(
   FakeVoice? voice,
   FakePdf? pdf,
   FakeReminders? reminders,
+  FakeScanner? scanner,
   Size size = const Size(360, 800),
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -161,6 +175,7 @@ Future<void> openApp(
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         pdfProvider.overrideWithValue(pdf ?? FakePdf()),
         remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
+        scannerProvider.overrideWithValue(scanner ?? FakeScanner()),
         startLanguageProvider.overrideWithValue(language),
         // the asset bundle does not finish loading under the test clock
         workflowProvider.overrideWith((ref, id) => loadWorkflow(id)),

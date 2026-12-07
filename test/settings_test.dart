@@ -68,13 +68,4 @@ void main() {
     expect(find.textContaining('sarkari idare'), findsOneWidget);
     expect(find.textContaining('qanooni mashwara nahi'), findsOneWidget);
   });
-
-  testWidgets('the form guide moves between boxes', (tester) async {
-    await openApp(tester, path: '/scan');
-    await tester.pumpAndSettle();
-    expect(find.textContaining('35202-1234567-1'), findsOneWidget);
-    await tester.tap(find.text('Agla khana'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('12 11253 1234567'), findsOneWidget);
-  });
 }

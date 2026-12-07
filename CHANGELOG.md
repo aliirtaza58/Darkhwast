@@ -1,5 +1,23 @@
 # Changelog
 
+## Form photo reading (8 December 2026)
+
+Changed:
+
+- Screen 15 now takes a photo of a form with Google's document scanner, which finds the page edges and straightens it, or picks one from the gallery
+- The photo is read on the phone with ML Kit text recognition. The app finds the boxes it knows from their English words, shows only those, in the order they are on the form, and marks them "Read from the photo, please check"
+- Each box has its meaning, an example, read-aloud, an answer field with voice, and a check for the CNIC, mobile and reference number. Name, CNIC and mobile start with the user's profile details
+- A last page lists the answers to copy onto the paper form, with a copy button for each
+- If no box is found, the screen gives photo tips and offers the usual LESCO boxes
+- The photo is deleted straight after reading and never leaves the phone. The privacy text in help says so
+- The camera and image_cropper packages were removed, as the scanner replaces them
+
+Limits:
+
+- ML Kit cannot read Urdu, so only boxes printed in English are found
+- Handwriting and answers already written on the form are not read
+- The scanner needs internet once, the first time, to download its part of Google Play services
+
 ## Phase 7: settings, help, delete all data and form guide (7 December 2026)
 
 Added:
