@@ -1,6 +1,6 @@
 # Darkhwast
 
-Darkhwast is an Urdu-first Android app that helps people in Pakistan write, check and follow up a complaint about a wrong electricity bill. It is a course project for CS3014 Applied HCI by Ali Irtaza (24P-0607).
+Darkhwast is an Urdu-first Android app that helps people in Pakistan write, check and follow up a complaint about a wrong electricity bill.
 
 Darkhwast is an independent writing aid. It is not a government app and has no link with LESCO, NEPRA or any government body. It does not give legal advice.
 
