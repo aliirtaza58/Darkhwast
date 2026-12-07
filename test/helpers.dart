@@ -10,6 +10,7 @@ import 'package:darkhwast/letter.dart';
 import 'package:darkhwast/router.dart';
 import 'package:darkhwast/services/auth_service.dart';
 import 'package:darkhwast/services/pdf.dart';
+import 'package:darkhwast/services/reminders.dart';
 import 'package:darkhwast/services/speaker.dart';
 import 'package:darkhwast/services/voice.dart';
 import 'package:darkhwast/workflow.dart';
@@ -44,9 +45,19 @@ class FakeAuth implements AuthService {
     if (code != '123456') throw LoginError.wrongCode;
     _changes.add(true);
   }
+
+  bool deleted = false;
+
+  @override
+  Future<void> deleteAccount() async {
+    deleted = true;
+    signedIn = false;
+  }
 }
 
 class FakeSpeaker implements Speaker {
+  @override
+  final slow = false;
   final spoken = <String>[];
 
   @override
@@ -98,6 +109,26 @@ class FakePdf implements PdfMaker {
   Future<void> share(Uint8List bytes) async => shared++;
 }
 
+class FakeReminders implements Reminders {
+  final scheduled = <int, DateTime>{};
+
+  @override
+  Future<void> schedule(
+    int id,
+    DateTime when,
+    String title,
+    String body,
+  ) async {
+    scheduled[id] = when;
+  }
+
+  @override
+  Future<void> cancel(int id) async => scheduled.remove(id);
+
+  @override
+  Future<void> cancelAll() async => scheduled.clear();
+}
+
 Workflow loadWorkflow(String id) =>
     Workflow(jsonDecode(File('assets/workflows/$id.json').readAsStringSync()));
 
@@ -111,6 +142,7 @@ Future<void> openApp(
   FakeSpeaker? speaker,
   FakeVoice? voice,
   FakePdf? pdf,
+  FakeReminders? reminders,
   Size size = const Size(360, 800),
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -124,9 +156,11 @@ Future<void> openApp(
           database ?? AppDatabase(NativeDatabase.memory()),
         ),
         authProvider.overrideWithValue(auth ?? FakeAuth()),
+        deleteKeyProvider.overrideWithValue(() async {}),
         speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
         pdfProvider.overrideWithValue(pdf ?? FakePdf()),
+        remindersProvider.overrideWithValue(reminders ?? FakeReminders()),
         startLanguageProvider.overrideWithValue(language),
         // the asset bundle does not finish loading under the test clock
         workflowProvider.overrideWith((ref, id) => loadWorkflow(id)),

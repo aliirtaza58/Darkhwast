@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:darkhwast/data/database.dart';
 import 'package:darkhwast/l10n/app_localizations.dart';
 import 'package:darkhwast/language.dart';
 import 'package:darkhwast/ltr_numbers.dart';
@@ -9,6 +10,9 @@ import 'package:darkhwast/widgets/darkhwast_button.dart';
 import 'package:darkhwast/widgets/error_card.dart';
 import 'package:darkhwast/widgets/option_card.dart';
 import 'package:darkhwast/widgets/speaker_button.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,19 +21,25 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'helpers.dart';
 
 Widget wrap(Widget child, {Locale locale = romanUrdu, double textScale = 1}) {
-  return MaterialApp(
-    locale: locale,
-    theme: buildTheme(urduScript: locale == urdu),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  return ProviderScope(
+    overrides: [
+      databaseProvider.overrideWithValue(AppDatabase(NativeDatabase.memory())),
     ],
-    home: Builder(
-      builder: (context) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: Scaffold(body: SingleChildScrollView(child: child)),
+    child: MaterialApp(
+      locale: locale,
+      theme: buildTheme(urduScript: locale == urdu),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: Scaffold(body: SingleChildScrollView(child: child)),
+        ),
       ),
     ),
   );
@@ -166,7 +176,9 @@ void main() {
     tester,
   ) async {
     await openApp(tester);
+    await tester.pumpAndSettle();
     Future<void> check(String name, String next, TextDirection side) async {
+      await tester.ensureVisible(find.text(name));
       await tester.tap(find.text(name));
       await tester.pumpAndSettle();
       final button = find.widgetWithText(DarkhwastButton, next);

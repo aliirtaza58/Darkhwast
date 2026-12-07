@@ -3,23 +3,22 @@ import 'package:go_router/go_router.dart';
 import 'screens/check_screen.dart';
 import 'screens/choose_screen.dart';
 import 'screens/docs_screen.dart';
+import 'screens/help_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'screens/otp_screen.dart';
-import 'screens/placeholder_screen.dart';
 import 'screens/preview_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/question_screen.dart';
+import 'screens/record_screen.dart';
+import 'screens/records_screen.dart';
+import 'screens/saved_screen.dart';
+import 'screens/scan_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/submit_screen.dart';
 import 'screens/voice_screen.dart';
 import 'screens/welcome_screen.dart';
-
-GoRoute _page(String path, String name, {String? next}) {
-  return GoRoute(
-    path: path,
-    builder: (context, state) => PlaceholderScreen(name: name, next: next),
-  );
-}
 
 String firstPage({
   required bool languageChosen,
@@ -35,7 +34,6 @@ String firstPage({
 // 18 routes for 20 screens: 18 is the empty state of /records and
 // 19 is the error state of the voice and scan screens.
 GoRouter createRouter({String initialLocation = '/welcome'}) {
-  const wf = '/apply/lesco_wrong_bill';
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
@@ -53,11 +51,19 @@ GoRouter createRouter({String initialLocation = '/welcome'}) {
           ),
           StatefulShellBranch(
             routes: [
-              _page('/records', '13 My Applications', next: '/records/1'),
+              GoRoute(
+                path: '/records',
+                builder: (_, _) => const RecordsScreen(),
+              ),
             ],
           ),
           StatefulShellBranch(
-            routes: [_page('/settings', '16 Settings', next: '/settings/help')],
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (_, _) => const SettingsScreen(),
+              ),
+            ],
           ),
         ],
       ),
@@ -94,11 +100,24 @@ GoRouter createRouter({String initialLocation = '/welcome'}) {
         builder: (_, state) =>
             PreviewScreen(workflowId: state.pathParameters['wf']!),
       ),
-      _page('/apply/:wf/submit', '12 Where to Submit', next: '$wf/saved'),
-      _page('/apply/:wf/saved', '20 Complaint Saved', next: '/records'),
-      _page('/records/:id', '14 Application Detail and Follow-up'),
-      _page('/scan', '15 Scan Form and Explain'),
-      _page('/settings/help', '17 Help and Privacy'),
+      GoRoute(
+        path: '/apply/:wf/submit',
+        builder: (_, state) =>
+            SubmitScreen(workflowId: state.pathParameters['wf']!),
+      ),
+      GoRoute(
+        path: '/apply/:wf/saved',
+        builder: (_, state) => SavedScreen(
+          id: int.tryParse(state.uri.queryParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: '/records/:id',
+        builder: (_, state) =>
+            RecordScreen(id: int.tryParse(state.pathParameters['id']!) ?? 0),
+      ),
+      GoRoute(path: '/scan', builder: (_, _) => const ScanScreen()),
+      GoRoute(path: '/settings/help', builder: (_, _) => const HelpScreen()),
     ],
   );
 }

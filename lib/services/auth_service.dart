@@ -19,6 +19,18 @@ class AuthService {
 
   bool get signedIn => FirebaseAuth.instance.currentUser != null;
 
+  // Deletes the Firebase account. Firebase may refuse when the last sign-in
+  // was long ago; the user is then signed out, and the account holds only
+  // the phone number.
+  Future<void> deleteAccount() async {
+    try {
+      await FirebaseAuth.instance.currentUser?.delete();
+    } on FirebaseAuthException {
+      await FirebaseAuth.instance.signOut();
+    }
+    phone = '';
+  }
+
   // Also fires when Android reads the SMS by itself.
   Stream<bool> get signedInChanges =>
       FirebaseAuth.instance.authStateChanges().map((user) => user != null);
