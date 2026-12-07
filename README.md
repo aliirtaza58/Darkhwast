@@ -6,7 +6,9 @@ Darkhwast is an independent writing aid. It is not a government app and has no l
 
 ## Status
 
-Phases 1 to 3 of 8 are in place: language choice, phone login, profile, and the LESCO bill questions, documents list and check report. Screens from 08 and 11 on are placeholders until their phase is built. See `CHANGELOG.md`.
+Release 1 has all 20 screens: language choice, phone login, profile, the LESCO bill questions with voice input, the documents list, the check report, the formal Urdu letter and its PDF, where to hand it in, saved applications with reminders and a follow-up letter, settings, help and privacy, delete all data, and a guide to the usual form boxes. See `CHANGELOG.md`.
+
+Left out because they need a paid cloud account: rewriting the problem in formal Urdu with Gemini, cloud voice and photo reading, and the Google Play listing.
 
 ## What you need
 
