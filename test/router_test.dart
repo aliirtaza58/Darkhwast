@@ -13,7 +13,6 @@ const screens = {
   '/apply/lesco_wrong_bill/q/1/voice': 'Bol kar batayein',
   '/apply/lesco_wrong_bill/docs': 'Zaroori kaghzaat',
   '/apply/lesco_wrong_bill/check': 'Darkhwast check karein',
-  '/apply/lesco_wrong_bill/preview': '11 Preview and Edit',
   '/apply/lesco_wrong_bill/submit': '12 Where to Submit',
   '/records': '13 My Applications',
   '/records/1': '14 Application Detail and Follow-up',
@@ -32,12 +31,12 @@ void main() {
     });
   });
 
-  testWidgets('the placeholder journey runs from preview to a saved record', (
+  testWidgets('the placeholder journey runs from submit to a saved record', (
     tester,
   ) async {
-    await openApp(tester, path: '/apply/lesco_wrong_bill/preview');
+    await openApp(tester, path: '/apply/lesco_wrong_bill/submit');
     await tester.pumpAndSettle();
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 3; i++) {
       await tester.tap(find.text('Aage chalein'));
       await tester.pumpAndSettle();
     }

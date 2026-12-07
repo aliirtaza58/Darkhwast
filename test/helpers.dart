@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:darkhwast/app.dart';
 import 'package:darkhwast/data/database.dart';
 import 'package:darkhwast/language.dart';
+import 'package:darkhwast/letter.dart';
 import 'package:darkhwast/router.dart';
 import 'package:darkhwast/services/auth_service.dart';
+import 'package:darkhwast/services/pdf.dart';
 import 'package:darkhwast/services/speaker.dart';
 import 'package:darkhwast/services/voice.dart';
 import 'package:darkhwast/workflow.dart';
@@ -77,6 +80,27 @@ class FakeVoice implements Voice {
   Future<void> cancel() async {}
 }
 
+class FakePdf implements PdfMaker {
+  final made = <List<LetterPart>>[];
+  int saved = 0;
+  int shared = 0;
+
+  @override
+  Future<Uint8List?> make(List<LetterPart> parts) async {
+    made.add(parts);
+    return Uint8List.fromList([1, 2, 3]);
+  }
+
+  @override
+  Future<void> save(Uint8List bytes) async => saved++;
+
+  @override
+  Future<void> share(Uint8List bytes) async => shared++;
+}
+
+Workflow loadWorkflow(String id) =>
+    Workflow(jsonDecode(File('assets/workflows/$id.json').readAsStringSync()));
+
 // Opens the app on a phone-sized screen.
 Future<void> openApp(
   WidgetTester tester, {
@@ -86,6 +110,7 @@ Future<void> openApp(
   FakeAuth? auth,
   FakeSpeaker? speaker,
   FakeVoice? voice,
+  FakePdf? pdf,
   Size size = const Size(360, 800),
 }) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -101,13 +126,10 @@ Future<void> openApp(
         authProvider.overrideWithValue(auth ?? FakeAuth()),
         speakerProvider.overrideWithValue(speaker ?? FakeSpeaker()),
         voiceProvider.overrideWithValue(voice ?? FakeVoice()),
+        pdfProvider.overrideWithValue(pdf ?? FakePdf()),
         startLanguageProvider.overrideWithValue(language),
         // the asset bundle does not finish loading under the test clock
-        workflowProvider.overrideWith(
-          (ref, id) => Workflow(
-            jsonDecode(File('assets/workflows/$id.json').readAsStringSync()),
-          ),
-        ),
+        workflowProvider.overrideWith((ref, id) => loadWorkflow(id)),
       ],
       child: DarkhwastApp(router: createRouter(initialLocation: path)),
     ),

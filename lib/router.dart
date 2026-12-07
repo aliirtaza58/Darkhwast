@@ -8,6 +8,7 @@ import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'screens/otp_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'screens/preview_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/question_screen.dart';
 import 'screens/voice_screen.dart';
@@ -88,7 +89,11 @@ GoRouter createRouter({String initialLocation = '/welcome'}) {
         builder: (_, state) =>
             CheckScreen(workflowId: state.pathParameters['wf']!),
       ),
-      _page('/apply/:wf/preview', '11 Preview and Edit', next: '$wf/submit'),
+      GoRoute(
+        path: '/apply/:wf/preview',
+        builder: (_, state) =>
+            PreviewScreen(workflowId: state.pathParameters['wf']!),
+      ),
       _page('/apply/:wf/submit', '12 Where to Submit', next: '$wf/saved'),
       _page('/apply/:wf/saved', '20 Complaint Saved', next: '/records'),
       _page('/records/:id', '14 Application Detail and Follow-up'),

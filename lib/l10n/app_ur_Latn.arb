@@ -130,5 +130,20 @@
   "voiceUnavailable": "Is phone par awaaz se likhna nahi chalta",
   "voiceUnavailableHint": "Likh kar batayein. Baqi sab kuch waise hi chalega",
   "voiceNoInternet": "Internet nahi hai? Likh kar jawab dein. Sawal, check aur PDF bina internet bhi chalte hain",
-  "typeInstead": "Likh kar batayein"
+  "typeInstead": "Likh kar batayein",
+  "previewTitle": "Darkhwast dekhein",
+  "formalUrdu": "Rasmi Urdu",
+  "withMeaning": "Roman matlab ke sath",
+  "ownWordsNote": "Masle ka bayan aap ke apne alfaaz mein hai. Matlab dekh kar tasdeeq karein",
+  "notLegalAdvice": "Yeh sirf likhne mein madad hai, qanooni mashwara nahi",
+  "editLink": "Kuch badalna hai? Yahan tap karein",
+  "editDone": "Badalna khatam",
+  "tapToEdit": "Jo paragraph badalna hai us par tap karein",
+  "editTitle": "Paragraph badlein",
+  "undoEdit": "Asal wapas layein",
+  "edited": "Aap ne badla hai",
+  "sharePdf": "WhatsApp / print ke liye share karein",
+  "pdfFailed": "PDF nahi ban saki. Dobara koshish karein",
+  "makingPdf": "PDF ban rahi hai",
+  "nextSubmit": "Aage: kahan jama karein?"
 }

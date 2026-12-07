@@ -130,5 +130,20 @@
   "voiceUnavailable": "Voice typing does not work on this phone",
   "voiceUnavailableHint": "Please type your answer. Everything else works the same",
   "voiceNoInternet": "No internet? Type your answer. Questions, the check and the PDF work without internet",
-  "typeInstead": "Type it instead"
+  "typeInstead": "Type it instead",
+  "previewTitle": "See your letter",
+  "formalUrdu": "Formal Urdu",
+  "withMeaning": "With English meaning",
+  "ownWordsNote": "The problem is in your own words. Read the meaning to check it",
+  "notLegalAdvice": "This is only help with writing, not legal advice",
+  "editLink": "Want to change something? Tap here",
+  "editDone": "Done changing",
+  "tapToEdit": "Tap the paragraph you want to change",
+  "editTitle": "Change paragraph",
+  "undoEdit": "Undo my change",
+  "edited": "You changed this",
+  "sharePdf": "Share for WhatsApp or print",
+  "pdfFailed": "Could not make the PDF. Please try again",
+  "makingPdf": "Making the PDF",
+  "nextSubmit": "Next: where to submit?"
 }
