@@ -45,17 +45,34 @@ class Drafts extends Table {
   Set<Column> get primaryKey => {workflowId};
 }
 
-@DriftDatabase(tables: [Settings, Profiles, Drafts])
+// A finished application. The letter is kept so its PDF can be made again.
+// status is ready, submitted or solved.
+@DataClassName('Complaint')
+class Complaints extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get workflowId => text()();
+  TextColumn get month => text()();
+  TextColumn get refNo => text()();
+  TextColumn get letter => text()();
+  TextColumn get receipt => text().nullable()();
+  TextColumn get status => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get submittedAt => dateTime().nullable()();
+  DateTimeColumn get remindAt => dateTime().nullable()();
+}
+
+@DriftDatabase(tables: [Settings, Profiles, Drafts, Complaints])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(drafts);
+      if (from < 3) await m.createTable(complaints);
     },
   );
 
@@ -91,6 +108,21 @@ class AppDatabase extends _$AppDatabase {
       drafts,
     )..where((row) => row.workflowId.equals(workflowId))).go();
   }
+
+  // Empties every table for "Delete all my data".
+  Future<void> deleteEverything() => transaction(() async {
+    for (final table in allTables) {
+      await delete(table).go();
+    }
+  });
+
+  Future<int> addComplaint(ComplaintsCompanion complaint) {
+    return into(complaints).insert(complaint);
+  }
+
+  Future<void> updateComplaint(Complaint complaint) {
+    return update(complaints).replace(complaint);
+  }
 }
 
 QueryExecutor openEncrypted(File file, String key) {
@@ -105,6 +137,13 @@ QueryExecutor openEncrypted(File file, String key) {
     },
   );
 }
+
+// Without its key the database file can never be read again.
+// Tests replace this, as the phone's key store is not there.
+final deleteKeyProvider = Provider<Future<void> Function()>(
+  (ref) =>
+      () => const FlutterSecureStorage().delete(key: 'db_key'),
+);
 
 Future<AppDatabase> openAppDatabase() async {
   const storage = FlutterSecureStorage();
@@ -132,3 +171,39 @@ final databaseProvider = Provider<AppDatabase>(
 final profileProvider = FutureProvider<Profile?>(
   (ref) => ref.watch(databaseProvider).profile(),
 );
+
+// Newest first. Refresh with ref.invalidate(complaintsProvider) after a change.
+final complaintsProvider = FutureProvider<List<Complaint>>((ref) {
+  final db = ref.watch(databaseProvider);
+  final query = db.select(db.complaints)
+    ..orderBy([(row) => OrderingTerm.desc(row.createdAt)]);
+  return query.get();
+});
+
+final complaintProvider = FutureProvider.family<Complaint?, int>((ref, id) {
+  // follows the list, so refreshing the list refreshes this too
+  ref.watch(complaintsProvider);
+  final db = ref.watch(databaseProvider);
+  final query = db.select(db.complaints)..where((row) => row.id.equals(id));
+  return query.getSingleOrNull();
+});
+
+// Small saved choices from the settings screen, such as the text size.
+class SettingNotifier extends AsyncNotifier<String?> {
+  SettingNotifier(this.key);
+
+  final String key;
+
+  @override
+  Future<String?> build() => ref.watch(databaseProvider).setting(key);
+
+  Future<void> set(String value) async {
+    state = AsyncData(value);
+    await ref.read(databaseProvider).saveSetting(key, value);
+  }
+}
+
+final settingProvider =
+    AsyncNotifierProvider.family<SettingNotifier, String?, String>(
+      SettingNotifier.new,
+    );

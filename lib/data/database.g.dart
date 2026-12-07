@@ -1007,12 +1007,613 @@ class DraftsCompanion extends UpdateCompanion<DraftRow> {
   }
 }
 
+class $ComplaintsTable extends Complaints
+    with TableInfo<$ComplaintsTable, Complaint> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ComplaintsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _workflowIdMeta = const VerificationMeta(
+    'workflowId',
+  );
+  @override
+  late final GeneratedColumn<String> workflowId = GeneratedColumn<String>(
+    'workflow_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthMeta = const VerificationMeta('month');
+  @override
+  late final GeneratedColumn<String> month = GeneratedColumn<String>(
+    'month',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refNoMeta = const VerificationMeta('refNo');
+  @override
+  late final GeneratedColumn<String> refNo = GeneratedColumn<String>(
+    'ref_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _letterMeta = const VerificationMeta('letter');
+  @override
+  late final GeneratedColumn<String> letter = GeneratedColumn<String>(
+    'letter',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receiptMeta = const VerificationMeta(
+    'receipt',
+  );
+  @override
+  late final GeneratedColumn<String> receipt = GeneratedColumn<String>(
+    'receipt',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _submittedAtMeta = const VerificationMeta(
+    'submittedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> submittedAt = GeneratedColumn<DateTime>(
+    'submitted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remindAtMeta = const VerificationMeta(
+    'remindAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> remindAt = GeneratedColumn<DateTime>(
+    'remind_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workflowId,
+    month,
+    refNo,
+    letter,
+    receipt,
+    status,
+    createdAt,
+    submittedAt,
+    remindAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'complaints';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Complaint> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('workflow_id')) {
+      context.handle(
+        _workflowIdMeta,
+        workflowId.isAcceptableOrUnknown(data['workflow_id']!, _workflowIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workflowIdMeta);
+    }
+    if (data.containsKey('month')) {
+      context.handle(
+        _monthMeta,
+        month.isAcceptableOrUnknown(data['month']!, _monthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_monthMeta);
+    }
+    if (data.containsKey('ref_no')) {
+      context.handle(
+        _refNoMeta,
+        refNo.isAcceptableOrUnknown(data['ref_no']!, _refNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refNoMeta);
+    }
+    if (data.containsKey('letter')) {
+      context.handle(
+        _letterMeta,
+        letter.isAcceptableOrUnknown(data['letter']!, _letterMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_letterMeta);
+    }
+    if (data.containsKey('receipt')) {
+      context.handle(
+        _receiptMeta,
+        receipt.isAcceptableOrUnknown(data['receipt']!, _receiptMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('submitted_at')) {
+      context.handle(
+        _submittedAtMeta,
+        submittedAt.isAcceptableOrUnknown(
+          data['submitted_at']!,
+          _submittedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remind_at')) {
+      context.handle(
+        _remindAtMeta,
+        remindAt.isAcceptableOrUnknown(data['remind_at']!, _remindAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Complaint map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Complaint(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      workflowId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workflow_id'],
+      )!,
+      month: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}month'],
+      )!,
+      refNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_no'],
+      )!,
+      letter: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}letter'],
+      )!,
+      receipt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}receipt'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      submittedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}submitted_at'],
+      ),
+      remindAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}remind_at'],
+      ),
+    );
+  }
+
+  @override
+  $ComplaintsTable createAlias(String alias) {
+    return $ComplaintsTable(attachedDatabase, alias);
+  }
+}
+
+class Complaint extends DataClass implements Insertable<Complaint> {
+  final int id;
+  final String workflowId;
+  final String month;
+  final String refNo;
+  final String letter;
+  final String? receipt;
+  final String status;
+  final DateTime createdAt;
+  final DateTime? submittedAt;
+  final DateTime? remindAt;
+  const Complaint({
+    required this.id,
+    required this.workflowId,
+    required this.month,
+    required this.refNo,
+    required this.letter,
+    this.receipt,
+    required this.status,
+    required this.createdAt,
+    this.submittedAt,
+    this.remindAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['workflow_id'] = Variable<String>(workflowId);
+    map['month'] = Variable<String>(month);
+    map['ref_no'] = Variable<String>(refNo);
+    map['letter'] = Variable<String>(letter);
+    if (!nullToAbsent || receipt != null) {
+      map['receipt'] = Variable<String>(receipt);
+    }
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || submittedAt != null) {
+      map['submitted_at'] = Variable<DateTime>(submittedAt);
+    }
+    if (!nullToAbsent || remindAt != null) {
+      map['remind_at'] = Variable<DateTime>(remindAt);
+    }
+    return map;
+  }
+
+  ComplaintsCompanion toCompanion(bool nullToAbsent) {
+    return ComplaintsCompanion(
+      id: Value(id),
+      workflowId: Value(workflowId),
+      month: Value(month),
+      refNo: Value(refNo),
+      letter: Value(letter),
+      receipt: receipt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receipt),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      submittedAt: submittedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(submittedAt),
+      remindAt: remindAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remindAt),
+    );
+  }
+
+  factory Complaint.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Complaint(
+      id: serializer.fromJson<int>(json['id']),
+      workflowId: serializer.fromJson<String>(json['workflowId']),
+      month: serializer.fromJson<String>(json['month']),
+      refNo: serializer.fromJson<String>(json['refNo']),
+      letter: serializer.fromJson<String>(json['letter']),
+      receipt: serializer.fromJson<String?>(json['receipt']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      submittedAt: serializer.fromJson<DateTime?>(json['submittedAt']),
+      remindAt: serializer.fromJson<DateTime?>(json['remindAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'workflowId': serializer.toJson<String>(workflowId),
+      'month': serializer.toJson<String>(month),
+      'refNo': serializer.toJson<String>(refNo),
+      'letter': serializer.toJson<String>(letter),
+      'receipt': serializer.toJson<String?>(receipt),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'submittedAt': serializer.toJson<DateTime?>(submittedAt),
+      'remindAt': serializer.toJson<DateTime?>(remindAt),
+    };
+  }
+
+  Complaint copyWith({
+    int? id,
+    String? workflowId,
+    String? month,
+    String? refNo,
+    String? letter,
+    Value<String?> receipt = const Value.absent(),
+    String? status,
+    DateTime? createdAt,
+    Value<DateTime?> submittedAt = const Value.absent(),
+    Value<DateTime?> remindAt = const Value.absent(),
+  }) => Complaint(
+    id: id ?? this.id,
+    workflowId: workflowId ?? this.workflowId,
+    month: month ?? this.month,
+    refNo: refNo ?? this.refNo,
+    letter: letter ?? this.letter,
+    receipt: receipt.present ? receipt.value : this.receipt,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    submittedAt: submittedAt.present ? submittedAt.value : this.submittedAt,
+    remindAt: remindAt.present ? remindAt.value : this.remindAt,
+  );
+  Complaint copyWithCompanion(ComplaintsCompanion data) {
+    return Complaint(
+      id: data.id.present ? data.id.value : this.id,
+      workflowId: data.workflowId.present
+          ? data.workflowId.value
+          : this.workflowId,
+      month: data.month.present ? data.month.value : this.month,
+      refNo: data.refNo.present ? data.refNo.value : this.refNo,
+      letter: data.letter.present ? data.letter.value : this.letter,
+      receipt: data.receipt.present ? data.receipt.value : this.receipt,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      submittedAt: data.submittedAt.present
+          ? data.submittedAt.value
+          : this.submittedAt,
+      remindAt: data.remindAt.present ? data.remindAt.value : this.remindAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Complaint(')
+          ..write('id: $id, ')
+          ..write('workflowId: $workflowId, ')
+          ..write('month: $month, ')
+          ..write('refNo: $refNo, ')
+          ..write('letter: $letter, ')
+          ..write('receipt: $receipt, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('submittedAt: $submittedAt, ')
+          ..write('remindAt: $remindAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    workflowId,
+    month,
+    refNo,
+    letter,
+    receipt,
+    status,
+    createdAt,
+    submittedAt,
+    remindAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Complaint &&
+          other.id == this.id &&
+          other.workflowId == this.workflowId &&
+          other.month == this.month &&
+          other.refNo == this.refNo &&
+          other.letter == this.letter &&
+          other.receipt == this.receipt &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.submittedAt == this.submittedAt &&
+          other.remindAt == this.remindAt);
+}
+
+class ComplaintsCompanion extends UpdateCompanion<Complaint> {
+  final Value<int> id;
+  final Value<String> workflowId;
+  final Value<String> month;
+  final Value<String> refNo;
+  final Value<String> letter;
+  final Value<String?> receipt;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> submittedAt;
+  final Value<DateTime?> remindAt;
+  const ComplaintsCompanion({
+    this.id = const Value.absent(),
+    this.workflowId = const Value.absent(),
+    this.month = const Value.absent(),
+    this.refNo = const Value.absent(),
+    this.letter = const Value.absent(),
+    this.receipt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.submittedAt = const Value.absent(),
+    this.remindAt = const Value.absent(),
+  });
+  ComplaintsCompanion.insert({
+    this.id = const Value.absent(),
+    required String workflowId,
+    required String month,
+    required String refNo,
+    required String letter,
+    this.receipt = const Value.absent(),
+    required String status,
+    required DateTime createdAt,
+    this.submittedAt = const Value.absent(),
+    this.remindAt = const Value.absent(),
+  }) : workflowId = Value(workflowId),
+       month = Value(month),
+       refNo = Value(refNo),
+       letter = Value(letter),
+       status = Value(status),
+       createdAt = Value(createdAt);
+  static Insertable<Complaint> custom({
+    Expression<int>? id,
+    Expression<String>? workflowId,
+    Expression<String>? month,
+    Expression<String>? refNo,
+    Expression<String>? letter,
+    Expression<String>? receipt,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? submittedAt,
+    Expression<DateTime>? remindAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workflowId != null) 'workflow_id': workflowId,
+      if (month != null) 'month': month,
+      if (refNo != null) 'ref_no': refNo,
+      if (letter != null) 'letter': letter,
+      if (receipt != null) 'receipt': receipt,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (submittedAt != null) 'submitted_at': submittedAt,
+      if (remindAt != null) 'remind_at': remindAt,
+    });
+  }
+
+  ComplaintsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? workflowId,
+    Value<String>? month,
+    Value<String>? refNo,
+    Value<String>? letter,
+    Value<String?>? receipt,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? submittedAt,
+    Value<DateTime?>? remindAt,
+  }) {
+    return ComplaintsCompanion(
+      id: id ?? this.id,
+      workflowId: workflowId ?? this.workflowId,
+      month: month ?? this.month,
+      refNo: refNo ?? this.refNo,
+      letter: letter ?? this.letter,
+      receipt: receipt ?? this.receipt,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      submittedAt: submittedAt ?? this.submittedAt,
+      remindAt: remindAt ?? this.remindAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (workflowId.present) {
+      map['workflow_id'] = Variable<String>(workflowId.value);
+    }
+    if (month.present) {
+      map['month'] = Variable<String>(month.value);
+    }
+    if (refNo.present) {
+      map['ref_no'] = Variable<String>(refNo.value);
+    }
+    if (letter.present) {
+      map['letter'] = Variable<String>(letter.value);
+    }
+    if (receipt.present) {
+      map['receipt'] = Variable<String>(receipt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (submittedAt.present) {
+      map['submitted_at'] = Variable<DateTime>(submittedAt.value);
+    }
+    if (remindAt.present) {
+      map['remind_at'] = Variable<DateTime>(remindAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ComplaintsCompanion(')
+          ..write('id: $id, ')
+          ..write('workflowId: $workflowId, ')
+          ..write('month: $month, ')
+          ..write('refNo: $refNo, ')
+          ..write('letter: $letter, ')
+          ..write('receipt: $receipt, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('submittedAt: $submittedAt, ')
+          ..write('remindAt: $remindAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $ProfilesTable profiles = $ProfilesTable(this);
   late final $DraftsTable drafts = $DraftsTable(this);
+  late final $ComplaintsTable complaints = $ComplaintsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1021,6 +1622,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settings,
     profiles,
     drafts,
+    complaints,
   ];
 }
 
@@ -1594,6 +2196,303 @@ typedef $$DraftsTableProcessedTableManager =
       DraftRow,
       PrefetchHooks Function()
     >;
+typedef $$ComplaintsTableCreateCompanionBuilder = ComplaintsCompanion Function({
+  Value<int> id,
+  required String workflowId,
+  required String month,
+  required String refNo,
+  required String letter,
+  Value<String?> receipt,
+  required String status,
+  required DateTime createdAt,
+  Value<DateTime?> submittedAt,
+  Value<DateTime?> remindAt,
+});
+typedef $$ComplaintsTableUpdateCompanionBuilder = ComplaintsCompanion Function({
+  Value<int> id,
+  Value<String> workflowId,
+  Value<String> month,
+  Value<String> refNo,
+  Value<String> letter,
+  Value<String?> receipt,
+  Value<String> status,
+  Value<DateTime> createdAt,
+  Value<DateTime?> submittedAt,
+  Value<DateTime?> remindAt,
+});
+
+class $$ComplaintsTableFilterComposer
+    extends Composer<_$AppDatabase, $ComplaintsTable> {
+  $$ComplaintsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workflowId => $composableBuilder(
+    column: $table.workflowId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get month => $composableBuilder(
+    column: $table.month,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get letter => $composableBuilder(
+    column: $table.letter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get receipt => $composableBuilder(
+    column: $table.receipt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get submittedAt => $composableBuilder(
+    column: $table.submittedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get remindAt => $composableBuilder(
+    column: $table.remindAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ComplaintsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ComplaintsTable> {
+  $$ComplaintsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workflowId => $composableBuilder(
+    column: $table.workflowId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get month => $composableBuilder(
+    column: $table.month,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get letter => $composableBuilder(
+    column: $table.letter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get receipt => $composableBuilder(
+    column: $table.receipt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get submittedAt => $composableBuilder(
+    column: $table.submittedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get remindAt => $composableBuilder(
+    column: $table.remindAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ComplaintsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ComplaintsTable> {
+  $$ComplaintsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workflowId => $composableBuilder(
+    column: $table.workflowId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get month =>
+      $composableBuilder(column: $table.month, builder: (column) => column);
+
+  GeneratedColumn<String> get refNo =>
+      $composableBuilder(column: $table.refNo, builder: (column) => column);
+
+  GeneratedColumn<String> get letter =>
+      $composableBuilder(column: $table.letter, builder: (column) => column);
+
+  GeneratedColumn<String> get receipt =>
+      $composableBuilder(column: $table.receipt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get submittedAt => $composableBuilder(
+    column: $table.submittedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get remindAt =>
+      $composableBuilder(column: $table.remindAt, builder: (column) => column);
+}
+
+class $$ComplaintsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ComplaintsTable,
+          Complaint,
+          $$ComplaintsTableFilterComposer,
+          $$ComplaintsTableOrderingComposer,
+          $$ComplaintsTableAnnotationComposer,
+          $$ComplaintsTableCreateCompanionBuilder,
+          $$ComplaintsTableUpdateCompanionBuilder,
+          (
+            Complaint,
+            BaseReferences<_$AppDatabase, $ComplaintsTable, Complaint>,
+          ),
+          Complaint,
+          PrefetchHooks Function()
+        > {
+  $$ComplaintsTableTableManager(_$AppDatabase db, $ComplaintsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ComplaintsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ComplaintsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ComplaintsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> workflowId = const Value.absent(),
+                Value<String> month = const Value.absent(),
+                Value<String> refNo = const Value.absent(),
+                Value<String> letter = const Value.absent(),
+                Value<String?> receipt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> submittedAt = const Value.absent(),
+                Value<DateTime?> remindAt = const Value.absent(),
+              }) => ComplaintsCompanion(
+                id: id,
+                workflowId: workflowId,
+                month: month,
+                refNo: refNo,
+                letter: letter,
+                receipt: receipt,
+                status: status,
+                createdAt: createdAt,
+                submittedAt: submittedAt,
+                remindAt: remindAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String workflowId,
+                required String month,
+                required String refNo,
+                required String letter,
+                Value<String?> receipt = const Value.absent(),
+                required String status,
+                required DateTime createdAt,
+                Value<DateTime?> submittedAt = const Value.absent(),
+                Value<DateTime?> remindAt = const Value.absent(),
+              }) => ComplaintsCompanion.insert(
+                id: id,
+                workflowId: workflowId,
+                month: month,
+                refNo: refNo,
+                letter: letter,
+                receipt: receipt,
+                status: status,
+                createdAt: createdAt,
+                submittedAt: submittedAt,
+                remindAt: remindAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ComplaintsTable, Complaint>(table),
+                  BaseReferences<_$AppDatabase, $ComplaintsTable, Complaint>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ComplaintsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ComplaintsTable,
+      Complaint,
+      $$ComplaintsTableFilterComposer,
+      $$ComplaintsTableOrderingComposer,
+      $$ComplaintsTableAnnotationComposer,
+      $$ComplaintsTableCreateCompanionBuilder,
+      $$ComplaintsTableUpdateCompanionBuilder,
+      (Complaint, BaseReferences<_$AppDatabase, $ComplaintsTable, Complaint>),
+      Complaint,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1604,4 +2503,6 @@ class $AppDatabaseManager {
       $$ProfilesTableTableManager(_db, _db.profiles);
   $$DraftsTableTableManager get drafts =>
       $$DraftsTableTableManager(_db, _db.drafts);
+  $$ComplaintsTableTableManager get complaints =>
+      $$ComplaintsTableTableManager(_db, _db.complaints);
 }

@@ -147,3 +147,45 @@ $paragraphs
 </body>
 </html>''';
 }
+
+// A short letter to the XEN when the SDO has not answered.
+// TODO-VERIFY: wording to be checked by an Urdu reviewer before release.
+List<LetterPart> buildFollowUp({
+  required Complaint complaint,
+  required Profile profile,
+  required DateTime now,
+}) {
+  final first = complaint.submittedAt ?? complaint.createdAt;
+  final firstDate = dayName(first, urdu);
+  final receipt = complaint.receipt == null
+      ? ''
+      : '\nرسید نمبر: ${complaint.receipt}';
+  return [
+    const LetterPart('to', 'بخدمت جناب ایکسین صاحب،\nلیسکو ڈویژن', null),
+    const LetterPart(
+      'subject',
+      'عنوان: غلط بل کی شکایت پر کارروائی نہ ہونے کے بارے میں',
+      null,
+    ),
+    LetterPart(
+      'details',
+      'ریفرنس نمبر: ${complaint.refNo}\nپہلی درخواست کی تاریخ: $firstDate$receipt',
+      null,
+    ),
+    LetterPart(
+      'body',
+      'جناب عالی! گزارش ہے کہ میں نے $firstDate کو ایس ڈی او صاحب کو غلط بل کی درستگی کی درخواست دی تھی، مگر ابھی تک کوئی جواب نہیں ملا۔ پہلی درخواست کی کاپی ساتھ لگی ہے۔',
+      null,
+    ),
+    const LetterPart(
+      'request',
+      'لہٰذا آپ سے درخواست ہے کہ اس معاملے پر جلد کارروائی کا حکم دیا جائے۔ آپ کی بڑی مہربانی ہوگی۔',
+      null,
+    ),
+    LetterPart(
+      'closing',
+      'العارض\nنام: ${profile.nameUr}\nشناختی کارڈ نمبر: ${profile.cnic}\nموبائل نمبر: ${profile.phone}\nتاریخ: ${dayName(now, urdu)}\nدستخط: ____________',
+      null,
+    ),
+  ];
+}
