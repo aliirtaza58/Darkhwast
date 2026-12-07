@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- for login and for reading a form photo with Gemini -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- for answering questions by voice; the audio is never saved -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- follow-up reminders come back after the phone restarts -->

@@ -6,9 +6,11 @@ Darkhwast is an independent writing aid. It is not a government app and has no l
 
 ## Status
 
-Release 1 has all 20 screens: language choice, phone login, profile, the LESCO bill questions with voice input, the documents list, the check report, the formal Urdu letter and its PDF, where to hand it in, saved applications with reminders and a follow-up letter, settings, help and privacy, delete all data, and a guide to the usual form boxes. See `CHANGELOG.md`.
+Release 1 has all 20 screens: language choice, phone login, profile, the LESCO bill questions with voice input, the documents list, the check report, the formal Urdu letter and its PDF, where to hand it in, saved applications with reminders and a follow-up letter, settings, help and privacy, delete all data, and a form reader: take a photo of any form, and Gemini lists the boxes it asks for, each explained in simple Urdu, Roman Urdu and English, ready to fill in.
 
-Left out because they need a paid cloud account: rewriting the problem in formal Urdu with Gemini, cloud voice and photo reading, and the Google Play listing.
+The form reader uses Gemini through Firebase AI Logic on the free plan, with no API key in the app. Turn on AI Logic with the Gemini Developer API in your Firebase project, and add the App Check debug token that a debug build prints to logcat. Form photos are sent to Google to be read, so the app asks people to photograph blank forms only.
+
+Left out because they need a paid cloud account: rewriting the problem in formal Urdu with Gemini, cloud voice, and the Google Play listing.
 
 ## What you need
 

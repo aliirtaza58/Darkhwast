@@ -92,16 +92,23 @@ class FakeVoice implements Voice {
   Future<void> cancel() async {}
 }
 
-// Gives the given lines as if read from a photo, or null when cancelled.
+// Gives the given form as if Gemini read it, fails with the given error,
+// or gives null when the camera is cancelled.
 class FakeScanner implements Scanner {
-  List<String>? lines = [];
+  Map<String, dynamic>? form = {};
+  ScanError? error;
   int scans = 0;
 
   @override
-  Future<List<String>?> scan() async {
+  Future<Map<String, dynamic>?> scan() async {
     scans++;
-    return lines;
+    final failure = error;
+    if (failure != null) throw failure;
+    return form;
   }
+
+  @override
+  Future<Map<String, dynamic>> readForm(Uint8List photo) async => form!;
 }
 
 class FakePdf implements PdfMaker {
