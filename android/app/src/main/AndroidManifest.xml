@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- for answering questions by voice; the audio is never saved -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="Darkhwast"
         android:allowBackup="false"
@@ -45,6 +47,10 @@
         <!-- needed to find the phone's reading voice -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- needed to find the phone's speech recogniser -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>
